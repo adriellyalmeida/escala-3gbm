@@ -229,7 +229,9 @@ function apresentacao(id,d,c){const n=cfgOf(c.config).diasApresentacao;if(!n)ret
 const indisp=(id,d,c)=>afastamento(id,d,c.afast)||apresentacao(id,d,c);
 const descAf=a=>a.apr?`Dia de apresentação (retorno de ${a.motivo}${a.obs?" · "+a.obs:""} encerrado em ${ddmm(a.fim)})`:`Afastado: ${a.motivo}${a.obs?" ("+a.obs+")":""}`;
 const concorre=(o,C)=>o.ativo!==false&&C.postosConcorrem.includes(o.posto);
-function servicos(c,excluirMes){const C=cfgOf(c.config),m={};for(const[mk,e]of Object.entries(c.escalas)){if(mk===excluirMes)continue;for(const[d,id]of Object.entries(e.dias||{}))m[d]=id}return m}
+function servicos(c,excluirMes){const m={};for(const[mk,e]of Object.entries(c.escalas)){if(mk===excluirMes)continue;for(const[d,id]of Object.entries(e.dias||{}))m[d]=e.orig?.[d]||id}return m}
+/* quem efetivamente tira o serviço (depois das trocas homologadas) */
+function executores(c){const m={};for(const e of Object.values(c.escalas))for(const[d,id]of Object.entries(e.dias||{}))m[d]=id;return m}
 function inicioEf(C,d){const ini=C.inicioContagem||"1900-01-01";return d<ini?d.slice(0,7)+"-01":ini}
 /* dias desde o último serviço do tipo t ("p","v" ou "c" = qualquer) antes de d */
 function contador(id,t,d,serv,C){const ini=inicioEf(C,d);let last=null;
@@ -246,7 +248,7 @@ function gerar(k,c){
   const rank=Object.fromEntries(elig.map((o,i)=>[o.id,i]));
   const serv=servicos(c,k);
   const atual=c.escalas[k]||{},man={...(atual.manuais||{})},subs={...(atual.subs||{})},prev=atual.dias||{},dias={};
-  for(const d of Object.keys(man)){if(prev[d]){dias[d]=prev[d];serv[d]=prev[d]}else delete man[d]}
+  for(const d of Object.keys(man)){if(prev[d]){dias[d]=prev[d];serv[d]=atual.orig?.[d]||prev[d]}else delete man[d]}
   const livres=diasDoMes(k).filter(d=>!dias[d]&&!subs[d]);
   const A=livres.filter(d=>!emCorrida(d,C)&&tipo(d,C)==="v"),B=livres.filter(d=>!A.includes(d));
   for(const d of[...A,...B]){const id=escolher(d,c,serv,C,elig,rank);if(id){dias[d]=id;serv[d]=id}}
@@ -270,7 +272,7 @@ function redistribuir(lista){
   const c=ctx(),C=cfgOf(c.config),elig=ordenar(c.oficiais.filter(o=>concorre(o,C))),rank=Object.fromEntries(elig.map((o,i)=>[o.id,i]));
   const serv=servicos(c),ops={};
   for(const d of lista){delete serv[d];const id=escolher(d,c,serv,C,elig,rank);const k=d.slice(0,7),e=S.escalas[k];
-    const x=ops[k]||(ops[k]={...e,dias:{...(e.dias||{})},manuais:{...(e.manuais||{})}});
+    const x=ops[k]||(ops[k]={...e,dias:{...(e.dias||{})},manuais:{...(e.manuais||{})},orig:{...(e.orig||{})}});delete x.orig[d];
     if(id){serv[d]=id;x.dias[d]=id;x.manuais[d]=true}else{delete x.dias[d];delete x.manuais[d]}}
   W(async()=>{for(const[k,e]of Object.entries(ops))await S.db.doc("escalas/"+k).set({...e,alteradaEm:new Date().toISOString()})},`${lista.length} dia(s) redistribuído(s) e fixado(s).`)}
 function problemas(d,id,c,serv){
@@ -468,7 +470,7 @@ function monthBar(extra){
     h("button",{class:"ghost","aria-label":"Próximo mês",onclick:()=>{S.mes=mesMais(S.mes,1);S.sel=null;S.confirm=null;render()}},"›")),extra&&extra[0]),extra&&extra[1])}
 
 function vSituacao(kids,c){
-  const hj=hoje(),am=addD(hj,1),serv=servicos(c),subs=Object.assign({},...Object.values(c.escalas).map(e=>e.subs||{}));
+  const hj=hoje(),am=addD(hj,1),serv=executores(c),subs=Object.assign({},...Object.values(c.escalas).map(e=>e.subs||{}));
   const byId=Object.fromEntries(c.oficiais.map(o=>[o.id,o])),C=cfgOf(c.config);
   const quem=d=>byId[serv[d]]?ofLabel(byId[serv[d]]):subs[d]||"Sem escala";
   const conc=c.oficiais.filter(o=>concorre(o,C)),afh=conc.filter(o=>indisp(o.id,hj,c));
@@ -480,7 +482,7 @@ function vSituacao(kids,c){
 }
 
 function vEscala(kids){
-  const c=ctx(),k=S.mes,e=c.escalas[k],C=cfgOf(c.config),serv=servicos(c),byId=Object.fromEntries(c.oficiais.map(o=>[o.id,o]));
+  const c=ctx(),k=S.mes,e=c.escalas[k],C=cfgOf(c.config),serv=executores(c),byId=Object.fromEntries(c.oficiais.map(o=>[o.id,o]));
   vSituacao(kids,c);
   const status=!e?h("span",{class:"chip"},"Não gerada"):e.publicada?h("span",{class:"chip ok"},"Publicada"):h("span",{class:"chip warn"},"Rascunho");
   const acts=h("div",{class:"row"});
@@ -497,7 +499,7 @@ function vEscala(kids){
   kids.push(monthBar([status,acts]));
   if(isDemo())kids.push(h("div",{class:"note warn"},h("strong",{},"Exemplo com oficiais fictícios, não salvo. "),"Cadastre os oficiais na aba Oficiais para gerar a escala real."));
   kids.push(h("div",{class:"legend"},h("span",{},h("i",{class:"sw",style:"background:var(--ink)"}),"Preta: dias úteis"),h("span",{},h("i",{class:"sw",style:"background:var(--red)"}),"Vermelha: fins de semana, feriados e pontos facultativos"),
-    h("span",{},h("span",{class:"tg c"},"C")," escala corrida"),canEdit()?h("span",{},h("span",{class:"tg f"},"FIX")," fixado à mão"):null,canEdit()?h("span",{},h("span",{class:"tg w"},"!")," conflito"):null));
+    h("span",{},h("span",{class:"tg c"},"C")," escala corrida"),h("span",{},h("span",{class:"tg c"},"T")," troca (conta para o escalado original)"),canEdit()?h("span",{},h("span",{class:"tg f"},"FIX")," fixado à mão"):null,canEdit()?h("span",{},h("span",{class:"tg w"},"!")," conflito"):null));
   if(canEdit()&&k>=(C.inicioContagem||"").slice(0,7))kids.push(vGerador(k,c,e));
   else if(canEdit())kids.push(h("p",{class:"small muted",style:"margin:0"},"Mês anterior ao início da contagem: registro histórico, não entra nos contadores."));
   if(!e){if(!canEdit())kids.push(h("div",{class:"panel"},h("p",{style:"margin:0"},"A escala deste mês ainda não foi publicada.")));return}
@@ -506,14 +508,14 @@ function vEscala(kids){
   const ds=diasDoMes(k);for(let i=0;i<wd(ds[0]);i++)cal.append(h("div",{class:"blank"}));
   const hj=hoje();
   for(const d of ds){const id=e.dias?.[d],sub=e.subs?.[d],o=byId[id],t=tipo(d,C),fer=feriado(d,C),cor=emCorrida(d,C);
-    const prob=!canEdit()?[]:id?problemas(d,id,c,serv):sub?[]:["Sem oficial"];
+    const prob=!canEdit()?[]:id?problemas(d,id,c,serv):sub?[]:["Sem oficial"],ori=e.orig?.[d]&&e.orig[d]!==id?byId[e.orig[d]]:null;
     cal.append(h("button",{class:`day ${t}${S.sel===d?" sel":""}${d===hj?" today":""}`,disabled:!canEdit(),title:prob.join(" · ")||null,
       "aria-label":`${ddmm(d)} ${WD[wd(d)]}: ${o?ofLabel(o):sub||"sem oficial"}${prob.length?". "+prob.join(". "):""}`,
       onclick:()=>{S.sel=S.sel===d?null:d;render()}},
       h("div",{class:"dtop"},h("span",{class:"dn"},d.slice(8)),h("span",{class:"dwd"},WD[wd(d)]),
-        h("span",{class:"row",style:"gap:3px"},cor?h("span",{class:"tg c"},"C"):null,canEdit()&&e.manuais?.[d]?h("span",{class:"tg f"},"FIX"):null,prob.length?h("span",{class:"tg w"},"!"):null)),
+        h("span",{class:"row",style:"gap:3px"},cor?h("span",{class:"tg c"},"C"):null,ori?h("span",{class:"tg c",title:"Troca homologada: conta para o escalado original"},"T"):null,canEdit()&&e.manuais?.[d]&&!ori?h("span",{class:"tg f"},"FIX"):null,prob.length?h("span",{class:"tg w"},"!"):null)),
       fer?h("span",{class:"fer"},fer):null,
-      o?h("span",{class:"who"},h("span",{class:"p"},o.posto),h("b",{},o.nome)):sub?h("span",{class:"who sub"},h("span",{class:"p"},"Substituto"),h("b",{},sub)):h("span",{class:"empty"},"Sem oficial")))}
+      o?h("span",{class:"who"},h("span",{class:"p"},o.posto),h("b",{},o.nome),ori?h("span",{class:"p",style:"display:block;margin-top:2px"},"troca c/ "+ori.nome):null):sub?h("span",{class:"who sub"},h("span",{class:"p"},"Substituto"),h("b",{},sub)):h("span",{class:"empty"},"Sem oficial")))}
   kids.push(cal);
   if(S.sel&&canEdit())kids.push(vEditorDia(S.sel,c,e,serv));
   if(canEdit()&&S.dl){const fN=h("input",{id:"doc-num",type:"number",min:"1",value:e.numero||1}),fO=h("input",{id:"doc-obs",value:e.obs??obsPadrao(k,C),autocomplete:"off"});
@@ -535,11 +537,11 @@ function vEditorDia(d,c,e,serv){
   const subBox=h("label",{class:"f"},"Nome do substituto",subIn);subBox.hidden=atual!=="__sub";
   sel.addEventListener("change",()=>{subBox.hidden=sel.value!=="__sub"});
   const prob=e.dias?.[d]?problemas(d,e.dias[d],c,serv):[];
-  const salvar=fix=>{const v=sel.value,dias={...(e.dias||{})},man={...(e.manuais||{})},subs={...(e.subs||{})};
-    delete dias[d];delete man[d];delete subs[d];
+  const salvar=fix=>{const v=sel.value,dias={...(e.dias||{})},man={...(e.manuais||{})},subs={...(e.subs||{})},orig={...(e.orig||{})};
+    delete dias[d];delete man[d];delete subs[d];delete orig[d];
     if(v==="__sub"){const n=subIn.value.trim().toUpperCase();if(!n){toast("Digite o nome do substituto.",true);subIn.focus();return}subs[d]=n}
     else if(v){dias[d]=v;if(fix)man[d]=true}
-    W(()=>S.db.doc("escalas/"+S.mes).set({...e,dias,manuais:man,subs,alteradaEm:new Date().toISOString()}),`${ddmm(d)} atualizado.`)};
+    W(()=>S.db.doc("escalas/"+S.mes).set({...e,dias,manuais:man,subs,orig,alteradaEm:new Date().toISOString()}),`${ddmm(d)} atualizado.`)};
   return h("div",{class:"panel hl"},
     h("div",{class:"row spread"},h("h3",{},`${WD[wd(d)]}, ${ddmmyy(d)} · ${emCorrida(d,C)?"escala corrida":"escala "+(t==="v"?"vermelha":"preta")}`),h("button",{class:"ghost",onclick:()=>{S.sel=null;render()}},"Fechar")),
     prob.length?h("div",{class:"note warn small"},prob.join(" · ")):null,
@@ -564,7 +566,8 @@ function vResumo(k,c){
 function contaAno(id,y,ate,serv,C,de){const r={p:0,v:0,dias:[]};for(const d in serv){if(serv[d]!==id||d.slice(0,4)!==y||d>ate||(de&&d<de))continue;tipo(d,C)==="v"?r.v++:r.p++;r.dias.push(d)}r.t=r.p+r.v;r.dias.sort();return r}
 function vMeusServicos(k,c){const me=meuOf();if(!me)return null;
   const C=cfgOf(c.config),serv=servicos(c),hj=hoje(),y=hj.slice(0,4),a=contaAno(me.id,y,"9999",serv,C);
-  const prox=Object.keys(serv).filter(d=>serv[d]===me.id&&d>=hj).sort();
+  const ex=executores(c),byId=Object.fromEntries(c.oficiais.map(o=>[o.id,o]));
+  const prox=Object.keys(ex).filter(d=>ex[d]===me.id&&d>=hj).sort(),cedi=Object.keys(serv).filter(d=>serv[d]===me.id&&ex[d]!==me.id&&d>=y).sort(),cobre=Object.keys(ex).filter(d=>ex[d]===me.id&&serv[d]!==me.id&&d>=y).sort();
   const tl=d=>(tipo(d,C)==="v"?"Vermelha":"Preta")+(emCorrida(d,C)?" · corrida":"");
   const f=S.msFiltro||null,set=x=>{S.msFiltro=f===x?null:x;render()};
   const card=(key,k_,v,s,red)=>h("button",{class:"card",style:"text-align:left;cursor:pointer;font:inherit;color:inherit;"+(f===key?"outline:2px solid var(--ink);outline-offset:-2px":""),"aria-pressed":String(f===key),onclick:()=>set(key)},
@@ -574,14 +577,18 @@ function vMeusServicos(k,c){const me=meuOf();if(!me)return null;
   return h("div",{class:"panel"},h("div",{class:"row spread"},h("h3",{},"Meus serviços"),h("span",{class:"small muted"},"Toque em um quadro para ver os dias")),
     h("div",{class:"sit",style:"margin:0"},card("prox","Próximo serviço",prox[0]?`${ddmm(prox[0])} · ${WD[wd(prox[0])]}`:"—",prox[0]?"Escala "+tl(prox[0]).toLowerCase():"Nenhum na escala publicada"),
       card("t",`Total em ${y}`,a.t,"serviços no ano"),card("p","Pretas",a.p,"dias úteis"),card("v","Vermelhas",a.v,"fins de semana e feriados",true)),
+    cobre.length||cedi.length?h("p",{class:"small",style:"margin:0"},cedi.length?h("span",{},h("b",{},"Cedidos por troca (contam para você): "),cedi.map(d=>`${ddmm(d)} → ${byId[ex[d]]?.nome||"?"}`).join(", ")," "):null,
+      cobre.length?h("span",{},h("b",{},"Cobrindo outro oficial (não contam para você): "),cobre.map(d=>`${ddmm(d)} p/ ${byId[serv[d]]?.nome||"?"}`).join(", ")):null):null,
     lista?h("div",{},h("p",{class:"small",style:"margin:0 0 6px;font-weight:700"},`${tit} (${lista.length})`),
       lista.length?h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{},"Data"),h("th",{},"Dia"),h("th",{},"Escala"),h("th",{},"Feriado / ponto facultativo"))),
-        h("tbody",{},lista.map(d=>h("tr",{style:d<hj?"opacity:.6":""},h("td",{class:"mono"},ddmmyy(d)),h("td",{},WD[wd(d)]),h("td",{class:tipo(d,C)==="v"?"v":""},tl(d)),h("td",{class:"small muted"},feriado(d,C)||"")))))):h("p",{class:"muted small",style:"margin:0"},"Nenhum serviço.")):null)}
+        h("tbody",{},lista.map(d=>h("tr",{style:d<hj?"opacity:.6":""},h("td",{class:"mono"},ddmmyy(d)),h("td",{},WD[wd(d)]),h("td",{class:tipo(d,C)==="v"?"v":""},tl(d)),h("td",{class:"small muted"},[feriado(d,C),ex[d]&&ex[d]!==serv[d]?(serv[d]===me.id?`cedido a ${byId[ex[d]]?.nome||"?"}`:`cobrindo ${byId[serv[d]]?.nome||"?"} (não conta)`):""].filter(Boolean).join(" · "))))))):h("p",{class:"muted small",style:"margin:0"},"Nenhum serviço.")):null)}
 function vEspelhoSimples(kids,c,k,e,C,serv,ds,ofs){const me=meuOf(),y=k.slice(0,4),fim=ds[ds.length-1];
-  kids.push(h("p",{class:"small muted",style:"margin:0"},"Quem tirou serviço em cada dia do mês. P: escala preta · V: escala vermelha · C: escala corrida · siglas: afastamento."));
+  kids.push(h("p",{class:"small muted",style:"margin:0"},"Serviços de cada oficial no mês. P: escala preta · V: escala vermelha · C: escala corrida · T: troca homologada (conta para o escalado original) · +: cobriu serviço de outro (não conta) · siglas: afastamento."));
   const head=h("tr",{},h("th",{class:"nm"},"Oficial"),ds.map(d=>h("th",{class:tipo(d,C)==="v"?"v":""},d.slice(8),h("br"),WD[wd(d)].slice(0,1).toUpperCase())));
   const rows=ofs.map(o=>h("tr",{style:me&&me.id===o.id?"outline:2px solid var(--ink);outline-offset:-2px":""},h("td",{class:"nm"},o.nome),ds.map(d=>{
-    if(serv[d]===o.id){const s=emCorrida(d,C)?"C":tipo(d,C).toUpperCase();return h("td",{class:"s"+s},s)}
+    const ex=e.dias?.[d];
+    if(serv[d]===o.id){const s=emCorrida(d,C)?"C":tipo(d,C).toUpperCase(),tr=ex&&ex!==o.id;return h("td",{class:"s"+s,title:tr?`Troca: serviço tirado por ${c.oficiais.find(x=>x.id===ex)?.nome||"?"} (conta para ${o.nome})`:null},tr?"T":s)}
+    if(ex===o.id)return h("td",{title:"Cobriu serviço de outro oficial (não conta)",style:"font-weight:700"},"+");
     const a=indisp(o.id,d,c);if(a&&!a.apr)return h("td",{class:"af"},SIGLA[a.motivo]||"AF");return h("td",{})})));
   kids.push(h("div",{class:"panel",style:"padding:0;overflow:hidden"},h("div",{class:"tw"},h("table",{class:"esp"},h("thead",{},head),h("tbody",{},rows)))));
   const lin=ofs.map(o=>({o,m:contaAno(o.id,y,fim,serv,C,ds[0]),a:contaAno(o.id,y,fim,serv,C)}));
@@ -605,7 +612,8 @@ function vEspelho(kids){
   const cells={},tops={};
   for(const d of ds){const t=tipo(d,C),sel=emCorrida(d,C)?"c":t,s2={...serv};delete s2[d];let best=-1,bestId=null;
     for(const o of ofs){const a=indisp(o.id,d,c);
-      if(serv[d]===o.id){cells[o.id+d]={cls:"s"+(sel==="c"?"C":t.toUpperCase()),txt:sel==="c"?"C":t.toUpperCase()};continue}
+      if(serv[d]===o.id){const tr=e.dias?.[d]&&e.dias[d]!==o.id;cells[o.id+d]={cls:"s"+(sel==="c"?"C":t.toUpperCase()),txt:tr?"T":sel==="c"?"C":t.toUpperCase()};continue}
+      if(e.dias?.[d]===o.id){cells[o.id+d]={cls:"",txt:"+"};continue}
       if(a){cells[o.id+d]={cls:"af",txt:a.apr?"APR":SIGLA[a.motivo]||"AF"};continue}
       const n=contador(o.id,t,d,s2,C),ok=folgaOk(o.id,d,s2,C);cells[o.id+d]={cls:n===0?"c0":"",txt:ok?n:"·",n,ok};
       const ns=sel==="c"?contador(o.id,"c",d,s2,C):n;if(ok&&ns>best){best=ns;bestId=o.id}}
@@ -662,7 +670,7 @@ function vPerfil(kids){
     kids.push(h("form",{class:"panel",onsubmit:ev=>{ev.preventDefault();if(sel.value)W(()=>S.db.doc("usuarios/"+S.uid).update({oficialId:sel.value}),"Perfil vinculado.")}},
       h("h3",{},"Você também concorre à escala?"),h("p",{class:"small muted",style:"margin:0"},"Opcional: ligue a sua conta a um oficial da lista."),
       h("div",{class:"gf"},h("label",{class:"f"},"Oficial",sel),h("div",{},h("button",{class:"primary",type:"submit"},"Vincular")))));return}
-  const serv=servicos(c),meus=Object.keys(serv).filter(d=>serv[d]===me.id).sort(),prox=meus.filter(d=>d>=hj).slice(0,8),y=hj.slice(0,4);
+  const serv=servicos(c),exA=executores(c),meus=Object.keys(serv).filter(d=>serv[d]===me.id).sort(),prox=Object.keys(exA).filter(d=>exA[d]===me.id&&d>=hj).sort().slice(0,8),y=hj.slice(0,4);
   const ano=meus.filter(d=>d.startsWith(y)&&d>=inicioEf(C,d)),af=c.afast.filter(a=>a.oficialId===me.id&&a.fim>=hj).sort((a,b)=>a.inicio.localeCompare(b.inicio));
   const pend=S.trocas.filter(t=>devoAceitar(t,me));
   kids.push(h("div",{class:"sit"},
@@ -682,7 +690,7 @@ function aceitar(t,me){const k=me.id===t.deId?"aceiteDe":"aceitePara",agora=new 
   const ok=k==="aceiteDe"?aceitouPara(t):aceitouDe(t);
   W(()=>S.db.doc("trocas/"+t.id).update({[k]:agora,...(ok?{status:"escalante"}:{})}),ok?"Aprovada pelos dois militares. Aguardando o escalante.":"Aprovação registrada. Falta o outro militar.")}
 function vTrocas(kids){
-  const c=ctx(),C=cfgOf(c.config),hj=hoje(),me=meuOf(),byId=Object.fromEntries(S.oficiais.map(o=>[o.id,o])),serv=servicos(c);
+  const c=ctx(),C=cfgOf(c.config),hj=hoje(),me=meuOf(),byId=Object.fromEntries(S.oficiais.map(o=>[o.id,o])),serv=executores(c);
   kids.push(h("h2",{},"Trocas de serviço"));
   kids.push(h("p",{class:"small muted",style:"margin:0"},"Os dois militares envolvidos aprovam, depois o escalante homologa. Só então a escala muda e o documento em PDF fica disponível. Permuta: cada um assume o dia do outro. Autorização: substituição sem permuta, o substituto apenas cobre o serviço."));
   const podePedir=S.db&&(S.canEdit||me);
@@ -721,14 +729,20 @@ function vTrocas(kids){
       h("td",{class:"small muted"},(t.diaPara?"Permuta":"Autorização")+(t.obs?" · "+t.obs:"")),h("td",{},h("span",{class:"chip "+stc},stl),t.status==="colega"?h("div",{class:"small muted"},`${A?.nome||"?"} ${aceitouDe(t)?"✓":"pendente"} · ${B?.nome||"?"} ${aceitouPara(t)?"✓":"pendente"}`):null),h("td",{},h("div",{class:"row",style:"gap:4px"},acts)))});
   kids.push(h("div",{class:"panel"},h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{},"Solicitante"),h("th",{}),h("th",{},"Substituto"),h("th",{},"Tipo / motivo"),h("th",{},"Situação"),h("th",{}))),h("tbody",{},rows)))));
 }
+function avisosTroca(t){const c=ctx(),C=cfgOf(c.config),ex=executores(c),byId=Object.fromEntries(S.oficiais.map(o=>[o.id,o])),out=[];
+  const chk=(id,d)=>{const nm=byId[id]?.nome||"?",x={...ex};delete x[d];if(t.diaPara){delete x[t.diaDe];delete x[t.diaPara]}
+    const a=indisp(id,d,c);if(a)out.push(`${nm} está ${a.apr?"em dia de apresentação":"afastado ("+a.motivo+")"} em ${ddmm(d)}`);
+    for(let i=1;i<=C.folgaMinima;i++)for(const y of[addD(d,-i),addD(d,i)])if(x[y]===id){out.push(`${nm} fica com serviço em ${ddmm(y)} e ${ddmm(d)}, abaixo da folga mínima de ${C.folgaMinima} dias`);return}};
+  chk(t.paraId,t.diaDe);if(t.diaPara)chk(t.deId,t.diaPara);return out}
 function homologar(t){
-  const ops={},get=k=>ops[k]||(ops[k]={...(S.escalas[k]||{}),dias:{...(S.escalas[k]?.dias||{})},manuais:{...(S.escalas[k]?.manuais||{})}});
+  const av=avisosTroca(t);if(av.length&&!confirm("Atenção:\n\n• "+av.join("\n• ")+"\n\nA contagem não muda (o serviço continua contando para o escalado original). Homologar mesmo assim?"))return;
+  const ops={},get=k=>ops[k]||(ops[k]={...(S.escalas[k]||{}),dias:{...(S.escalas[k]?.dias||{})},manuais:{...(S.escalas[k]?.manuais||{})},orig:{...(S.escalas[k]?.orig||{})}});
   if(S.escalas[t.diaDe.slice(0,7)]?.dias?.[t.diaDe]!==t.deId){toast(`A escala de ${ddmm(t.diaDe)} mudou desde o pedido. Confira antes de homologar.`,true);return}
   if(t.diaPara&&S.escalas[t.diaPara.slice(0,7)]?.dias?.[t.diaPara]!==t.paraId){toast(`A escala de ${ddmm(t.diaPara)} mudou desde o pedido.`,true);return}
-  let e=get(t.diaDe.slice(0,7));e.dias[t.diaDe]=t.paraId;e.manuais[t.diaDe]=true;
-  if(t.diaPara){e=get(t.diaPara.slice(0,7));e.dias[t.diaPara]=t.deId;e.manuais[t.diaPara]=true}
+  const troca=(d,novo)=>{const e=get(d.slice(0,7));if(!e.orig[d])e.orig[d]=e.dias[d];e.dias[d]=novo;e.manuais[d]=true;if(e.orig[d]===novo)delete e.orig[d]};
+  troca(t.diaDe,t.paraId);if(t.diaPara)troca(t.diaPara,t.deId);
   W(async()=>{for(const[k,x]of Object.entries(ops))await S.db.doc("escalas/"+k).set({...x,alteradaEm:new Date().toISOString()});
-    await S.db.doc("trocas/"+t.id).update({status:"homologada",homologadaEm:new Date().toISOString()})},"Troca homologada e aplicada à escala.")}
+    await S.db.doc("trocas/"+t.id).update({status:"homologada",homologadaEm:new Date().toISOString()})},"Troca homologada. A contagem continua com o escalado original.")}
 
 function vOficiais(kids){
   const C=cfg(),hj=hoje();
@@ -917,10 +931,11 @@ async function baixarPlanilha(){if(!S.dl){toast("O download não está disponív
   toast("Gerando planilha…");let X;try{X=await loadXLSX()}catch(_){toast("Não foi possível carregar o gerador de planilha. Verifique a conexão.",true);return}
   const C=cfg(),byId=Object.fromEntries(S.oficiais.map(o=>[o.id,o])),lab=id=>byId[id]?ofLabel(byId[id]).toUpperCase():(id||"");
   const DN=["DOMINGO","SEGUNDA-FEIRA","TERÇA-FEIRA","QUARTA-FEIRA","QUINTA-FEIRA","SEXTA-FEIRA","SÁBADO"],tp=d=>emCorrida(d,C)?"Corrida":tipo(d,C)==="v"?"Vermelha":"Preta";
-  const ks=Object.keys(S.escalas).sort(),esc=[["Data","Dia da semana","Mês","Escala","Feriado / ponto facultativo","Comandante de Socorro","Substituto (ST/SGT)","Fixado à mão","Escala publicada","Nº da escala"]];
+  const ks=Object.keys(S.escalas).sort(),esc=[["Data","Dia da semana","Mês","Escala","Feriado / ponto facultativo","Escalado original","Tirou o serviço","Substituto (ST/SGT)","Fixado à mão","Escala publicada","Nº da escala"]],tir=[["Militar","Data","Dia da semana","Mês","Escala","Escalado original","Situação"]];
   const res={},serv=[],MESES=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
-  for(const k of ks){const e=S.escalas[k];for(const d of diasDoMes(k)){const id=e.dias?.[d],t=tp(d);
-      esc.push([ddmmyy(d),DN[wd(d)],nomeMes(k),t,feriado(d,C)||"",id?lab(id):"",e.subs?.[d]||"",e.manuais?.[d]?"Sim":"",e.publicada?"Sim":"Rascunho",e.numero||""]);
+  for(const k of ks){const e=S.escalas[k];for(const d of diasDoMes(k)){const exe=e.dias?.[d],id=e.orig?.[d]||exe,t=tp(d);
+      esc.push([ddmmyy(d),DN[wd(d)],nomeMes(k),t,feriado(d,C)||"",id?lab(id):"",exe?lab(exe):"",e.subs?.[d]||"",e.manuais?.[d]?"Sim":"",e.publicada?"Sim":"Rascunho",e.numero||""]);
+      const qt=exe?lab(exe):e.subs?.[d]?String(e.subs[d]).trim().toUpperCase():"";if(qt)tir.push([qt,ddmmyy(d),DN[wd(d)],MESES[+d.slice(5,7)-1]+"/"+d.slice(0,4),t,id?lab(id):"(substituto ST/SGT)",exe&&exe!==id?(e.orig?.[d]?"Troca: cobriu "+lab(id):""):exe?"Próprio":"Substituto"]);
       const quem=id?lab(id):e.subs?.[d]?String(e.subs[d]).trim().toUpperCase():"";if(!quem)continue;
       const y=d.slice(0,4),m=+d.slice(5,7)-1,key=quem+"|"+y,r=res[key]||(res[key]={quem,y,ofc:!!id,p:0,v:0,c:0,m:Array(12).fill(0)});t==="Corrida"?r.c++:t==="Vermelha"?r.v++:r.p++;r.m[m]++;
       serv.push([quem,ddmmyy(d),DN[wd(d)],MESES[m]+"/"+y,t,feriado(d,C)||"",id?"":"ST/SGT substituto",e.manuais?.[d]?"Sim":""])}}
@@ -940,7 +955,7 @@ async function baixarPlanilha(){if(!S.dl){toast("O download não está disponív
   const dv=[["Data","Nome","Tipo","Observação"]];[...(C.datasVermelhas||[])].sort((a,b)=>a.data.localeCompare(b.data)).forEach(x=>dv.push([ddmmyy(x.data),x.nome||"",x.tipo||"",x.obs||""]));
   const co=[["Início","Fim","Observação"]];[...(C.corridas||[])].sort((a,b)=>a.inicio.localeCompare(b.inicio)).forEach(x=>co.push([ddmmyy(x.inicio),ddmmyy(x.fim),x.obs||""]));
   const wb=X.utils.book_new(),add=(n,rows,w)=>{const ws=X.utils.aoa_to_sheet(rows);ws["!cols"]=w.map(x=>({wch:x}));ws["!autofilter"]={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(0,rows.length-1),c:rows[0].length-1}})};X.utils.book_append_sheet(wb,ws,n)};
-  for(const y of [...anos].reverse())add("Acumulado "+y,acum[y],[30,...Array(12).fill(5),7,9,8,7]);add("Serviços por militar",serv,[30,11,15,10,9,28,18,8]);add("Escalas",esc,[11,15,16,9,28,26,22,8,10,8]);add("Oficiais",ofs,[6,8,8,18,40,10,10,9,10]);
+  for(const y of [...anos].reverse())add("Acumulado "+y,acum[y],[30,...Array(12).fill(5),7,9,8,7]);add("Serviços por militar",serv,[30,11,15,10,9,28,18,8]);tir.sort((a,b)=>a[0].localeCompare(b[0])||a[1].split("/").reverse().join("").localeCompare(b[1].split("/").reverse().join("")));add("Serviços efetivamente tirados",tir,[30,11,15,10,9,30,30]);add("Escalas",esc,[11,15,16,9,28,26,26,22,8,10,8]);add("Oficiais",ofs,[6,8,8,18,40,10,10,9,10]);
   add("Afastamentos",afs,[26,16,11,11,6,30]);add("Trocas",trs,[24,12,24,12,12,22,24,12,12]);add("Datas vermelhas",dv,[11,30,18,30]);add("Escala corrida",co,[11,11,30]);
   const out=X.write(wb,{bookType:"xlsx",type:"array"});
   try{await S.dl.save({filename:`escala-3gbm-${hoje()}.xlsx`,data:new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})});toast("Planilha baixada.")}catch(e){if(!e||e.code!=="declined")toast("Não foi possível baixar a planilha.",true)}}
@@ -1064,7 +1079,8 @@ function vGerador(k,c,e){
 function salvarGerada(k,manter=true){const c0=ctx(),e=c0.escalas[k]||{};
   const c=manter?c0:{...c0,escalas:{...c0.escalas,[k]:{}}};const g=gerar(k,c);
   if(!Object.keys(g.dias).length&&!Object.keys(g.subs).length){toast("Nenhum oficial disponível. Verifique os postos que concorrem e os afastamentos.",true);return}
-  S.sel=null;W(()=>S.db.doc("escalas/"+k).set({dias:g.dias,manuais:g.manuais,subs:g.subs,publicada:!!e.publicada,geradaEm:new Date().toISOString()}),e.dias?"Escala refeita.":"Escala gerada como rascunho. Revise e publique.")}
+  const orig=Object.fromEntries(Object.entries(e.orig||{}).filter(([d])=>g.dias[d]&&g.dias[d]===e.dias?.[d]));
+  S.sel=null;W(()=>S.db.doc("escalas/"+k).set({dias:g.dias,manuais:g.manuais,subs:g.subs,orig,publicada:!!e.publicada,geradaEm:new Date().toISOString()}),e.dias?"Escala refeita.":"Escala gerada como rascunho. Revise e publique.")}
 function copiar(k,c){const e=c.escalas[k],C=cfgOf(c.config),byId=Object.fromEntries(c.oficiais.map(o=>[o.id,o]));
   const L=[`ESCALA DE SERVIÇO — COMANDANTE DE SOCORRO${C.unidade?" — "+C.unidade.toUpperCase():""}`,`${MESES[+k.slice(5,7)-1].toUpperCase()} DE ${k.slice(0,4)}`,""];
   for(const d of diasDoMes(k)){const o=byId[e.dias?.[d]],f=feriado(d,C);L.push(`${ddmm(d)} ${WD[wd(d)].toUpperCase()}${tipo(d,C)==="v"?"*":" "} — ${o?ofLabel(o).toUpperCase():e.subs?.[d]||"—"}${f?` (${f})`:""}`)}
