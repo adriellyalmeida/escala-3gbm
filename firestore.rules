@@ -60,5 +60,45 @@ service cloud.firestore {
       allow read: if admin() || (signed() && resource.data.uid == request.auth.uid);
       allow delete: if admin();
     }
+
+    // ---------- Livro de Partes (app independente em /partes, coleções partes_*) ----------
+    // Troque EMAIL_ADMIN_LIVRO pelo e-mail de quem administra o Livro de Partes.
+    function pExiste() { return signed() && exists(/databases/$(db)/documents/partes_usuarios/$(request.auth.uid)); }
+    function pu() { return get(/databases/$(db)/documents/partes_usuarios/$(request.auth.uid)).data; }
+    function pAtivo() { return pExiste() && pu().get('ativo', true) == true && pu().get('trocarSenha', false) == false; }
+    function pAdmin() { return pAtivo() && pu().papel == 'admin'; }
+    function pAdjunto() { return pAtivo() && pu().papel in ['admin', 'adjunto']; }
+
+    match /partes_usuarios/{uid} {
+      allow read: if signed() && (request.auth.uid == uid || pAdmin());
+      allow create: if pAdmin() || (signed() && request.auth.uid == uid
+        && request.auth.token.email == 'EMAIL_ADMIN_LIVRO'
+        && request.resource.data.papel == 'admin');
+      allow update: if pAdmin() || (signed() && request.auth.uid == uid
+        && muda().hasOnly(['trocarSenha'])
+        && request.resource.data.trocarSenha == false);
+      allow delete: if pAdmin();
+    }
+    match /partes_pedidos/{uid} {
+      allow read: if signed() && (request.auth.uid == uid || pAdmin());
+      allow create: if signed() && request.auth.uid == uid && !pExiste()
+        && request.resource.data.email == request.auth.token.email;
+      allow delete: if pAdmin();
+    }
+    match /partes_config/{id} { allow read: if pAtivo(); allow write: if pAdmin(); }
+    match /partes_livros/{dia} {
+      allow read: if pAtivo();
+      allow create: if pAdmin() || (pAdjunto()
+        && request.resource.data.data == dia
+        && request.resource.data.adjuntoUid == request.auth.uid
+        && request.resource.data.status == 'aberto');
+      // o adjunto edita o próprio livro enquanto aberto; ao encerrar, só o administrador reabre
+      allow update: if pAdmin() || (pAdjunto()
+        && resource.data.status == 'aberto'
+        && resource.data.adjuntoUid == request.auth.uid
+        && muda().hasOnly(['campos', 'composicao', 'atualizadoEm', 'status', 'fechadoEm', 'fechadoPor', 'fechadoUid'])
+        && request.resource.data.status in ['aberto', 'fechado']);
+      allow delete: if pAdmin();
+    }
   }
 }

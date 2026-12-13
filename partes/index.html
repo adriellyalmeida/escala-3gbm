@@ -1,0 +1,433 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Livro de Partes · 3º GBM</title>
+<meta name="theme-color" content="#b3121b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../img/icone-192.png">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Livro de Partes do Adjunto: mesmo visual do app da escala, app independente (coleções partes_*). */
+/* Layout: faixa institucional vermelha + barra de abas; painel de situação do dia; calendário e espelho como área de trabalho. */
+:root{
+  --brand:#d4231b; --brand-deep:#b01a13; --brand-ink:#ffffff;
+  --bg:#f3f4f6; --surface:#ffffff; --sunk:#eef0f3; --ink:#1e2228; --muted:#646b75; --line:#e1e4e8;
+  --red:#c8221a; --red-bg:#fdeeed; --red-line:#f3c4c1; --warn:#9a5b00; --warn-bg:#fff3dc; --ok:#1f7a45; --ok-bg:#e4f4ea; --info:#2a5db0;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --brand:#c42019; --brand-deep:#a31812; --brand-ink:#ffffff;
+  --bg:#111316; --surface:#1a1d21; --sunk:#22262b; --ink:#e8eaed; --muted:#9aa1aa; --line:#2d3238;
+  --red:#ff7b72; --red-bg:#2d1817; --red-line:#5a2622; --warn:#e8ad4d; --warn-bg:#2c2312; --ok:#6fcf97; --ok-bg:#15281d; --info:#8ab4f8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --brand:#c42019; --brand-deep:#a31812; --brand-ink:#ffffff;
+  --bg:#111316; --surface:#1a1d21; --sunk:#22262b; --ink:#e8eaed; --muted:#9aa1aa; --line:#2d3238;
+  --red:#ff7b72; --red-bg:#2d1817; --red-line:#5a2622; --warn:#e8ad4d; --warn-bg:#2c2312; --ok:#6fcf97; --ok-bg:#15281d; --info:#8ab4f8; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--brand)}
+.in{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.band{background:var(--brand);color:var(--brand-ink)}
+.band .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;padding-block:12px}
+.mark{display:flex;align-items:center;gap:12px;min-width:0}
+.seal{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.85);display:grid;place-items:center;font:700 13px/1 var(--f-display);letter-spacing:.04em;background:var(--brand-deep)}
+.mark-t{display:flex;flex-direction:column;min-width:0}
+.mark-t b{font:700 22px/1.05 var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+.mark-t span{font-size:13px;opacity:.9}
+.unit{font:600 15px/1.2 var(--f-body);opacity:.95;text-align:right}
+.tabbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tab{font:600 15px/1 var(--f-body);background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:14px 12px 12px;cursor:pointer;white-space:nowrap;border-radius:0}
+.tab[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand)}
+.tab:hover{color:var(--ink)}
+main.in{padding-block:20px 56px;display:flex;flex-direction:column;gap:18px}
+h2{font:700 26px/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;margin:0;text-wrap:balance}
+h3{font:700 14px/1.2 var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.spread{justify-content:space-between}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel.hl{border-color:var(--brand)}
+.muted{color:var(--muted)} .small{font-size:14px} .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+button{font:600 15px/1 var(--f-body);border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+button.primary:hover{background:var(--brand-deep)}
+button.danger{color:var(--red)}
+button.ghost{border-color:transparent;background:none;padding:7px 9px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+input,select{font:16px/1.3 var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-width:0;width:100%}
+input[type=checkbox]{width:auto}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);min-width:0}
+.gf{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 12px/1 var(--f-body);letter-spacing:.05em;text-transform:uppercase;padding:5px 8px;border-radius:4px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.red{background:var(--red-bg);color:var(--red)}
+.note{border-radius:8px;padding:12px 14px;background:var(--sunk);font-size:15px}
+.note.warn{background:var(--warn-bg)}
+/* tabelas */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font:700 12px/1.2 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.name{font:700 17px/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:6px;font-size:15px;z-index:20;max-width:calc(100% - 32px)}
+.toast.err{background:var(--red);color:#fff}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.login{max-width:380px;margin:40px auto;display:grid;gap:14px}
+.login img.brasao{width:72px;height:auto;justify-self:center}
+.userbox{display:flex;gap:8px;align-items:center;font-size:13px;color:inherit;opacity:.95}
+.userbox button{padding:4px 10px;font-size:13px;color:#fff;border:1px solid rgba(255,255,255,.6);background:transparent}
+.mark img{width:34px;height:auto}
+textarea{font:16px/1.45 var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%;resize:vertical;min-height:84px}
+textarea:disabled,input:disabled,select:disabled{background:var(--sunk);color:var(--ink);opacity:1}
+.sec{display:flex;flex-direction:column;gap:6px}
+.sec h4{font:700 18px/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;margin:0}
+.sec .dica{font-size:14px;color:var(--muted);margin:0}
+.ro{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.dnav{display:flex;align-items:center;gap:2px}
+.dnav h2{min-width:13ch;text-align:center}
+.dnav input[type=date]{width:auto}
+.comp td{padding:6px 6px}
+.comp input,.comp select{padding:7px 8px}
+@media (max-width:700px){.comp tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--line)}.comp td{border:0;width:auto!important;padding:4px}.comp td:nth-child(3){grid-column:2;grid-row:1/3;align-self:center}}
+.save{font-size:13px;color:var(--muted)}
+.sticky{position:sticky;bottom:0;background:var(--bg);padding-block:10px;border-top:1px solid var(--line);z-index:4}
+details>summary{cursor:pointer;font-weight:600}
+</style></head><body>
+
+<header class="band"><div class="in">
+  <div class="mark"><img src="../img/3gbm.png" alt="" aria-hidden="true"><div class="mark-t"><b>Livro de Partes</b><span>Adjunto ao serviço</span></div></div>
+  <div class="row" style="gap:12px"><div class="unit" id="unit"></div><div class="userbox" id="userbox"></div></div>
+</div></header>
+<nav class="tabbar"><div class="in tabs" role="tablist" id="tabs"></div></nav>
+<main class="in" id="app"><p class="muted">Carregando…</p></main>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+/* ---------- constantes ---------- */
+const GRADS=["Cel","Ten Cel","Maj","Cap","1º Ten","2º Ten","Asp Of","ST","1º SGT","2º SGT","3º SGT","CB","SD"];
+const PAPEIS={admin:"Administrador",adjunto:"Adjunto",leitor:"Somente leitura"};
+const DEF={unidade:"3º GBM",
+  cabecalho:["CORPO DE BOMBEIROS MILITAR DO PARÁ","3º GRUPAMENTO BOMBEIRO MILITAR"],
+  horaTroca:"08:00",
+  funcoes:["Comandante de Socorro","Adjunto","Auxiliar","Motorista","Guarnição"],
+  secoes:[
+    {id:"recebimento",titulo:"Recebimento do serviço",dica:"",modelo:"Recebi o serviço do meu antecessor com as alterações constantes da parte anterior."},
+    {id:"efetivo",titulo:"Efetivo",dica:"Faltas, atrasos, dispensas, trocas de serviço, baixas.",modelo:""},
+    {id:"viaturas",titulo:"Viaturas e equipamentos",dica:"Situação das viaturas (operante/inoperante), abastecimento, panes, equipamentos com alteração.",modelo:""},
+    {id:"ocorrencias",titulo:"Ocorrências atendidas",dica:"Resumo das ocorrências do período: horário, natureza, endereço, viatura.",modelo:""},
+    {id:"instalacoes",titulo:"Instalações e material",dica:"Alterações nas instalações, material carga, limpeza.",modelo:""},
+    {id:"diversos",titulo:"Alterações diversas",dica:"Visitas, comunicações recebidas, determinações, outros fatos.",modelo:""},
+    {id:"passagem",titulo:"Passagem do serviço",dica:"",modelo:"Sem mais alterações, passei o serviço ao meu substituto legal."}]};
+const TABS=[["livro","Livro do dia"],["lista","Livros"],["perfil","Meu perfil"],["militares","Militares"],["config","Configurações"]];
+const WD=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+
+/* ---------- datas ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const iso=(y,m,d)=>`${y}-${pad(m)}-${pad(d)}`;
+const toUTC=s=>{const[a,b,c]=s.split("-").map(Number);return Date.UTC(a,b-1,c)};
+const addD=(s,n)=>{const d=new Date(toUTC(s)+n*864e5);return iso(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())};
+const wd=s=>new Date(toUTC(s)).getUTCDay();
+const hoje=()=>{const d=new Date();return iso(d.getFullYear(),d.getMonth()+1,d.getDate())};
+const ddmmyy=s=>s?`${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(0,4)}`:"";
+const hora=t=>{if(!t)return"";const d=new Date(t);return`${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const dataHora=t=>{if(!t)return"";const d=new Date(t);return`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const horaTxt=hh=>(hh||"08:00").replace(":","h");
+/* o serviço começa na hora da troca: antes dela, ainda vale o livro de ontem */
+function diaServico(C){const d=new Date(),[H,M]=(C.horaTroca||"08:00").split(":").map(Number);const t=hoje();return d.getHours()*60+d.getMinutes()<H*60+M?addD(t,-1):t}
+const diaMes=k=>{const[y,m]=k.split("-").map(Number);return new Date(y,m,0).getDate()};
+const mesMais=(k,n)=>{let[y,m]=k.split("-").map(Number);m+=n;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return`${y}-${pad(m)}`};
+
+/* ---------- estado ---------- */
+const S={gate:"carregando",tab:"livro",dia:null,mes:null,livro:null,livroOk:false,draft:null,dirty:false,lista:[],config:{},usuarios:[],pedidos:[],novos:{},confirm:null,meuPedido:null};
+const cfg=()=>{const c={...DEF,...(S.config||{})};if(!Array.isArray(c.secoes)||!c.secoes.length)c.secoes=DEF.secoes;return c};
+const isAdmin=()=>S.me?.papel==="admin";
+const podeAdj=()=>["admin","adjunto"].includes(S.me?.papel);
+const militar=u=>u?`${u.posto||""} ${u.nome||""}`.trim():"";
+const SITE=()=>location.origin+location.pathname.replace(/index\.html$/,"");
+function senhaProvisoria(){const A="23456789abcdefghjkmnpqrstuvwxyz",r=crypto.getRandomValues(new Uint32Array(8));let c="";r.forEach(n=>c+=A[n%A.length]);return "3gbm-"+c}
+
+/* ---------- utilidades de tela ---------- */
+function h(tag,attrs,...kids){const el=document.createElement(tag);
+  for(const[k,v]of Object.entries(attrs||{})){if(v==null||v===false)continue;
+    if(k.startsWith("on"))el.addEventListener(k.slice(2),v);else if(k==="class")el.className=v;else if(k==="value")el.value=v;else el.setAttribute(k,v===true?"":v)}
+  for(const c of kids.flat()){if(c==null||c===false)continue;el.append(c.nodeType?c:document.createTextNode(String(c)))}
+  return el}
+let toastT;function toast(msg,err){const t=document.getElementById("toast");t.textContent=msg;t.className="toast"+(err?" err":"");t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3400)}
+let wq=Promise.resolve();
+function W(fn,ok){wq=wq.then(fn).then(()=>ok&&toast(ok)).catch(e=>{console.error(e);toast(e&&e.code==="permission-denied"?"Sem permissão para esta ação.":"Não foi possível salvar. Tente de novo.",true)});return wq}
+const confirmar=(key,pergunta,rotulo,acao,cls="danger")=>S.confirm===key
+  ?h("span",{class:"row",style:"gap:6px"},pergunta?h("span",{class:"small"},pergunta):null,h("button",{class:cls,onclick:()=>{S.confirm=null;acao()}},rotulo),h("button",{onclick:()=>{S.confirm=null;render()}},"Cancelar"))
+  :null;
+const pedirConf=(key,rotulo,cls="")=>h("button",{class:cls,onclick:()=>{S.confirm=key;render()}},rotulo);
+function copiarTexto(txt,ok){const fb=()=>{const ta=h("textarea",{style:"position:fixed;opacity:0"});ta.value=txt;document.body.append(ta);ta.select();let r=false;try{r=document.execCommand("copy")}catch(_){}ta.remove();toast(r?ok:"Não foi possível copiar.",!r)};
+  try{navigator.clipboard.writeText(txt).then(()=>toast(ok),fb)}catch(_){fb()}}
+const rr=()=>{if(editando())S.pend=true;else render()};
+document.addEventListener("focusout",()=>setTimeout(()=>{if(S.pend&&!editando()){S.pend=false;render()}},0));
+const editando=()=>{const a=document.activeElement;return!!(a&&a.closest&&a.closest("[data-ed]")&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
+
+/* ---------- render ---------- */
+function render(){renderUserbox();if(S.gate!=="ok"){renderGate();return}
+  const C=cfg();document.getElementById("unit").textContent=C.unidade||"";
+  const tabs=isAdmin()?TABS:TABS.filter(([k])=>!["militares","config"].includes(k));if(!tabs.some(([k])=>k===S.tab))S.tab="livro";
+  document.getElementById("tabs").replaceChildren(...tabs.map(([k,l])=>h("button",{class:"tab",role:"tab","aria-selected":String(S.tab===k),onclick:()=>{if(!sairEditor())return;S.tab=k;S.confirm=null;render()}},l,k==="militares"&&S.pedidos.length?` (${S.pedidos.length})`:"")));
+  const kids=[];
+  if(!S.dia){document.getElementById("app").replaceChildren(h("p",{class:"muted"},"Carregando…"));return}
+  ({livro:vLivro,lista:vLista,perfil:vPerfil,militares:vMilitares,config:vConfig})[S.tab](kids,C);
+  document.getElementById("app").replaceChildren(...kids)}
+/* salva o rascunho pendente antes de sair do editor */
+function sairEditor(){if(S.dirty)salvarAgora();return true}
+
+function renderUserbox(){const b=document.getElementById("userbox");if(!b)return;
+  b.replaceChildren(...(S.uid?[h("span",{title:S.email||""},(militar(S.me)||S.email).toUpperCase()),h("button",{class:"ghost",onclick:()=>{sairEditor();firebase.auth().signOut()}},"Sair")]:[]))}
+
+function renderGate(){const app=document.getElementById("app");document.getElementById("tabs").replaceChildren();const kids=[];
+  if(S.gate==="carregando")kids.push(h("p",{class:"muted"},"Carregando…"));
+  else if(S.gate==="config")kids.push(h("div",{class:"note warn"},"Configuração do Firebase ausente. Preencha o arquivo partes/firebase-config.js."));
+  else if(S.gate==="login"){const fE=h("input",{type:"email",autocomplete:"username",required:true}),fS=h("input",{type:"password",autocomplete:"current-password",required:true});
+    kids.push(h("form",{class:"panel login",onsubmit:async ev=>{ev.preventDefault();try{await firebase.auth().signInWithEmailAndPassword(fE.value.trim(),fS.value)}catch(e){toast(["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-email"].includes(e&&e.code)?"E-mail ou senha incorretos.":e&&e.code==="auth/too-many-requests"?"Muitas tentativas. Aguarde alguns minutos.":"Não foi possível entrar.",true)}}},
+      h("img",{class:"brasao",src:"../img/3gbm.png",alt:"3º GBM"}),h("h2",{style:"text-align:center;margin:0"},"Livro de Partes"),
+      h("label",{class:"f"},"E-mail",fE),h("label",{class:"f"},"Senha",fS),h("button",{class:"primary",type:"submit"},"Entrar"),
+      h("button",{type:"button",class:"ghost",onclick:()=>{const em=fE.value.trim();if(!em){toast("Digite seu e-mail e clique de novo.",true);return}
+        const m="Se o e-mail estiver cadastrado, você vai receber o link para criar nova senha.";firebase.auth().sendPasswordResetEmail(em).then(()=>toast(m),()=>toast(m))}},"Esqueci minha senha")))}
+  else if(S.gate==="semacesso"){const p=S.meuPedido;
+    if(p)kids.push(h("div",{class:"panel login"},h("h3",{},"Pedido de acesso enviado"),h("p",{style:"margin:0"},`${militar(p)}: aguarde o administrador do Livro de Partes liberar seu acesso.`),h("button",{onclick:()=>firebase.auth().signOut()},"Sair")));
+    else{const fP=h("select",{},GRADS.map(g=>h("option",{value:g,selected:g==="3º SGT"},g))),fN=h("input",{placeholder:"Nome de guerra",required:true});
+      kids.push(h("form",{class:"panel login",onsubmit:ev=>{ev.preventDefault();const nome=fN.value.trim().toUpperCase();if(!nome){toast("Informe o nome de guerra.",true);return}
+          W(()=>S.db.doc("partes_pedidos/"+S.uid).set({email:S.email,posto:fP.value,nome,criadoEm:new Date().toISOString()}),"Pedido enviado.")}},
+        h("h3",{},"Esta conta ainda não tem acesso ao Livro de Partes"),
+        h("p",{class:"small muted",style:"margin:0"},"Se você já usa a escala dos oficiais, pode usar o mesmo login. Peça o acesso abaixo e aguarde a liberação."),
+        h("div",{class:"gf"},h("label",{class:"f"},"Posto/graduação",fP),h("label",{class:"f"},"Nome de guerra",fN)),
+        h("button",{class:"primary",type:"submit"},"Pedir acesso"),h("button",{type:"button",onclick:()=>firebase.auth().signOut()},"Sair")))}}
+  else if(S.gate==="inativo")kids.push(h("div",{class:"panel login"},h("h3",{},"Acesso suspenso"),h("p",{style:"margin:0"},"Seu acesso ao Livro de Partes está desativado. Fale com o administrador."),h("button",{onclick:()=>firebase.auth().signOut()},"Sair")));
+  else if(S.gate==="senha"){const f1=h("input",{type:"password",autocomplete:"new-password"}),f2=h("input",{type:"password",autocomplete:"new-password"});
+    kids.push(h("form",{class:"panel login",onsubmit:ev=>{ev.preventDefault();trocarSenha(f1.value,f2.value)}},h("h3",{},"Crie sua senha"),h("p",{class:"small muted",style:"margin:0"},"Primeiro acesso: troque a senha provisória por uma sua, com pelo menos 8 caracteres."),
+      h("label",{class:"f"},"Nova senha",f1),h("label",{class:"f"},"Repita a nova senha",f2),h("button",{class:"primary",type:"submit"},"Salvar senha")))}
+  app.replaceChildren(...kids)}
+
+/* ---------- livro do dia ---------- */
+const editavel=L=>L&&L.status==="aberto"&&(isAdmin()||(podeAdj()&&L.adjuntoUid===S.uid));
+function irDia(d){if(!sairEditor())return;S.dia=d;S.confirm=null;assinarLivro();render()}
+
+function vLivro(kids,C){const d=S.dia,L=S.livroOk?S.livro:undefined,servHoje=diaServico(C);
+  const fD=h("input",{type:"date",value:d,onchange:e=>e.target.value&&irDia(e.target.value)});
+  kids.push(h("div",{class:"row spread"},
+    h("div",{class:"dnav"},h("button",{class:"ghost","aria-label":"Dia anterior",onclick:()=>irDia(addD(d,-1))},"◀"),h("h2",{},ddmyLong(d)),h("button",{class:"ghost","aria-label":"Próximo dia",onclick:()=>irDia(addD(d,1))},"▶")),
+    h("div",{class:"row",style:"gap:6px"},d!==servHoje?h("button",{onclick:()=>irDia(servHoje)},"Serviço de hoje"):null,fD)));
+  kids.push(h("p",{class:"small muted",style:"margin:-8px 0 0"},`Serviço das ${horaTxt(C.horaTroca)} de ${ddmmyy(d)} (${WD[wd(d)]}) às ${horaTxt(C.horaTroca)} de ${ddmmyy(addD(d,1))}.`));
+  if(L===undefined){kids.push(h("p",{class:"muted"},"Carregando…"));return}
+  if(!L){
+    if(podeAdj()){const fut=d>servHoje;
+      kids.push(h("div",{class:"panel hl"},h("h3",{},"Livro ainda não aberto"),
+        h("p",{style:"margin:0"},fut?"Este serviço ainda não começou.":"Você é o adjunto deste serviço? Abra o livro para preencher a parte."),
+        h("div",{},h("button",{class:"primary",disabled:fut,onclick:()=>abrirLivro(d)},"Abrir o livro como adjunto"))))}
+    else kids.push(h("div",{class:"note"},"O livro deste dia ainda não foi aberto pelo adjunto."));
+    return}
+  const ed=editavel(L),D=ed?S.draft:L;
+  const st=L.status==="fechado"?h("span",{class:"chip ok"},"Encerrado"):h("span",{class:"chip warn"},"Em preenchimento");
+  kids.push(h("div",{class:"panel"},h("div",{class:"row spread"},h("div",{class:"row"},st,h("span",{},"Adjunto: ",h("b",{class:"name"},L.adjuntoNome||"—"))),
+      h("div",{class:"row",style:"gap:6px"},h("button",{onclick:()=>gerarPDF(L)},"Baixar PDF"),
+        isAdmin()&&L.status==="fechado"?(confirmar("reabrir","Reabrir para o adjunto corrigir?","Reabrir",()=>W(()=>S.db.doc("partes_livros/"+d).update({status:"aberto",reabertoEm:new Date().toISOString(),reabertoPor:militar(S.me)}),"Livro reaberto."),"primary")||pedirConf("reabrir","Reabrir")):null,
+        isAdmin()?(confirmar("apagar","Apagar o livro deste dia? Não dá para desfazer.","Apagar",()=>W(()=>S.db.doc("partes_livros/"+d).delete(),"Livro apagado."))||pedirConf("apagar","Apagar","ghost danger")):null)),
+    L.status==="fechado"?h("p",{class:"small muted",style:"margin:0"},`Encerrado e assinado por ${L.fechadoPor||L.adjuntoNome} em ${dataHora(L.fechadoEm)}.`):null,
+    L.status==="aberto"&&!ed?h("p",{class:"small muted",style:"margin:0"},"Somente o adjunto que abriu o livro pode preencher."):null,
+    L.reabertoEm?h("p",{class:"small muted",style:"margin:0"},`Reaberto por ${L.reabertoPor||"administrador"} em ${dataHora(L.reabertoEm)}.`):null,
+    isAdmin()&&L.status==="aberto"?vTrocarAdjunto(L):null));
+  kids.push(vComposicao(D,ed,C));
+  const secoes=L.secoes&&L.secoes.length?L.secoes:C.secoes;
+  kids.push(h("div",{class:"panel","data-ed":ed?"1":null},secoes.map((s,i)=>{const val=(D.campos||{})[s.id]??"";
+    return h("div",{class:"sec"},h("h4",{},`${i+1}. ${s.titulo}`),s.dica&&ed?h("p",{class:"dica"},s.dica):null,
+      ed?h("textarea",{rows:"4",value:val,oninput:e=>{S.draft.campos[s.id]=e.target.value;marcar()}})
+        :h("p",{class:"ro"},val||"Sem alteração."))})));
+  if(ed)kids.push(h("div",{class:"sticky row spread"},h("span",{class:"save",id:"savest"},S.dirty?"Salvando…":L.atualizadoEm?`Salvo às ${hora(L.atualizadoEm)}`:""),
+    h("div",{class:"row",style:"gap:6px"},h("button",{onclick:()=>{salvarAgora();toast("Salvo.")}},"Salvar"),
+      confirmar("fechar","Encerrar e assinar? Depois disso só o administrador pode reabrir.","Encerrar e assinar",encerrar,"primary")||pedirConf("fechar","Encerrar e assinar","primary"))))}
+const ddmyLong=d=>`${d.slice(8,10)} ${MESES[+d.slice(5,7)-1].slice(0,3)} ${d.slice(0,4)}`;
+
+function vTrocarAdjunto(L){const op=S.usuarios.filter(u=>u.ativo!==false&&["admin","adjunto"].includes(u.papel));
+  const f=h("select",{},op.map(u=>h("option",{value:u.uid,selected:u.uid===L.adjuntoUid},militar(u))));
+  return h("details",{},h("summary",{class:"small"},"Passar o livro para outro adjunto"),h("div",{class:"row",style:"margin-top:8px"},f,
+    h("button",{onclick:()=>{const u=op.find(x=>x.uid===f.value);if(!u)return;W(()=>S.db.doc("partes_livros/"+L.data).update({adjuntoUid:u.uid,adjuntoNome:militar(u)}),"Adjunto alterado.")}},"Alterar")))}
+
+function vComposicao(D,ed,C){const rows=D.composicao||[];
+  const dl=h("datalist",{id:"funcs"},(C.funcoes||[]).map(f=>h("option",{value:f})));
+  const tb=h("tbody",{},rows.map((r,i)=>h("tr",{},
+    h("td",{style:"width:38%"},ed?h("input",{list:"funcs",value:r.funcao||"",placeholder:"Função",oninput:e=>{S.draft.composicao[i].funcao=e.target.value;marcar()}}):r.funcao||"—"),
+    h("td",{},ed?h("input",{value:r.militar||"",placeholder:"Posto/grad. e nome de guerra",oninput:e=>{S.draft.composicao[i].militar=e.target.value;marcar()}}):h("span",{class:"name"},r.militar||"—")),
+    ed?h("td",{style:"width:1%"},h("button",{class:"ghost danger","aria-label":"Remover linha",onclick:()=>{S.draft.composicao.splice(i,1);marcar();render()}},"✕")):null)));
+  return h("div",{class:"panel","data-ed":ed?"1":null},h("h3",{},"Composição do serviço"),dl,
+    rows.length||ed?h("div",{class:"tw"},h("table",{class:"comp"},tb)):h("p",{class:"muted",style:"margin:0"},"Não informada."),
+    ed?h("div",{},h("button",{onclick:()=>{S.draft.composicao.push({funcao:"",militar:""});marcar();render()}},"+ Linha")):null)}
+
+function abrirLivro(d){const C=cfg(),agora=new Date().toISOString();
+  const comp=(C.funcoes||[]).map(f=>({funcao:f,militar:/adjunto/i.test(f)?militar(S.me):""}));
+  const campos=Object.fromEntries(C.secoes.map(s=>[s.id,s.modelo||""]));
+  W(()=>S.db.doc("partes_livros/"+d).set({data:d,status:"aberto",adjuntoUid:S.uid,adjuntoNome:militar(S.me),composicao:comp,campos,
+    secoes:C.secoes.map(s=>({id:s.id,titulo:s.titulo,dica:s.dica||""})),criadoEm:agora,atualizadoEm:agora}),"Livro aberto. Bom serviço!")}
+
+let saveT=null;
+function marcar(){S.dirty=true;const el=document.getElementById("savest");if(el)el.textContent="Salvando…";clearTimeout(saveT);saveT=setTimeout(salvarAgora,1500)}
+function salvarAgora(){clearTimeout(saveT);if(!S.dirty||!S.draft)return wq;const d=S.draft.data,dados={campos:S.draft.campos,composicao:S.draft.composicao.filter(r=>r.funcao||r.militar),atualizadoEm:new Date().toISOString()};
+  S.dirty=false;return W(()=>S.db.doc("partes_livros/"+d).update(dados))}
+function encerrar(){salvarAgora();const nm=militar(S.me);W(()=>S.db.doc("partes_livros/"+S.draft.data).update({status:"fechado",fechadoEm:new Date().toISOString(),fechadoPor:nm,fechadoUid:S.uid}),"Livro encerrado e assinado.")}
+
+/* ---------- lista ---------- */
+function vLista(kids,C){const k=S.mes,ds=Array.from({length:diaMes(k)},(_,i)=>`${k}-${pad(i+1)}`),by=Object.fromEntries(S.lista.map(l=>[l.data,l])),hj=diaServico(C);
+  kids.push(h("div",{class:"row spread"},h("div",{class:"dnav"},h("button",{class:"ghost","aria-label":"Mês anterior",onclick:()=>{S.mes=mesMais(k,-1);assinarLista();render()}},"◀"),
+    h("h2",{},`${MESES[+k.slice(5,7)-1]} ${k.slice(0,4)}`),h("button",{class:"ghost","aria-label":"Próximo mês",onclick:()=>{S.mes=mesMais(k,1);assinarLista();render()}},"▶"))));
+  const tot=S.lista.length,ab=S.lista.filter(l=>l.status==="aberto").length;
+  kids.push(h("p",{class:"small muted",style:"margin:-8px 0 0"},`${tot} livro(s) no mês, ${ab} em preenchimento.`));
+  kids.push(h("div",{class:"panel"},h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{},"Data"),h("th",{},"Adjunto"),h("th",{},"Situação"),h("th",{}))),
+    h("tbody",{},ds.filter(d=>d<=hj||by[d]).reverse().map(d=>{const l=by[d];
+      return h("tr",{},h("td",{class:"mono"},`${d.slice(8,10)}/${d.slice(5,7)} `,h("span",{class:"small muted"},WD[wd(d)].slice(0,3))),
+        h("td",{class:"name"},l?l.adjuntoNome:""),
+        h("td",{},l?h("span",{class:"chip "+(l.status==="fechado"?"ok":"warn")},l.status==="fechado"?"Encerrado":"Em preenchimento"):h("span",{class:"chip red"},"Não aberto")),
+        h("td",{},h("button",{class:"ghost",onclick:()=>{S.tab="livro";irDia(d)}},"Abrir")))}))))))}
+
+/* ---------- perfil ---------- */
+function vPerfil(kids){const f1=h("input",{type:"password",autocomplete:"new-password"}),f2=h("input",{type:"password",autocomplete:"new-password"});
+  kids.push(h("div",{class:"panel"},h("h3",{},"Meus dados"),h("div",{class:"tw"},h("table",{},h("tbody",{},[["Posto/graduação",S.me.posto||"—"],["Nome de guerra",S.me.nome||"—"],["E-mail",S.email],["Perfil",PAPEIS[S.me.papel]||S.me.papel]].map(([k,v])=>h("tr",{},h("td",{class:"muted"},k),h("td",{},v)))))),
+    h("p",{class:"small muted",style:"margin:0"},"Para corrigir seus dados, fale com o administrador.")));
+  kids.push(h("form",{class:"panel",onsubmit:ev=>{ev.preventDefault();trocarSenha(f1.value,f2.value)}},h("h3",{},"Alterar minha senha"),
+    h("div",{class:"gf"},h("label",{class:"f"},"Nova senha",f1),h("label",{class:"f"},"Repita a nova senha",f2),h("div",{},h("button",{class:"primary",type:"submit"},"Alterar senha")))))}
+async function trocarSenha(a,b){if(a.length<8){toast("A senha precisa de pelo menos 8 caracteres.",true);return}if(a!==b){toast("As senhas não conferem.",true);return}
+  try{await firebase.auth().currentUser.updatePassword(a);if(S.me?.trocarSenha)await S.db.doc("partes_usuarios/"+S.uid).update({trocarSenha:false});toast("Senha alterada.")}
+  catch(e){toast(e&&e.code==="auth/requires-recent-login"?"Por segurança, saia e entre de novo antes de trocar a senha.":"Não foi possível alterar a senha.",true)}}
+
+/* ---------- militares (admin) ---------- */
+function vMilitares(kids,C){
+  if(S.pedidos.length)kids.push(h("div",{class:"panel hl"},h("h3",{},"Pedidos de acesso"),h("div",{class:"tw"},h("table",{},h("tbody",{},S.pedidos.map(p=>{const fPa=h("select",{},Object.entries(PAPEIS).map(([k,l])=>h("option",{value:k,selected:k==="adjunto"},l)));
+    return h("tr",{},h("td",{class:"name"},militar(p)),h("td",{class:"small"},p.email),h("td",{},fPa),
+      h("td",{},h("div",{class:"row",style:"gap:4px"},h("button",{class:"primary",onclick:()=>W(async()=>{const b=S.db.batch();b.set(S.db.doc("partes_usuarios/"+p.id),{email:p.email,posto:p.posto,nome:p.nome,papel:fPa.value,ativo:true,trocarSenha:false,criadoEm:new Date().toISOString()});b.delete(S.db.doc("partes_pedidos/"+p.id));await b.commit()},"Acesso liberado.")},"Liberar"),
+        h("button",{class:"ghost danger",onclick:()=>W(()=>S.db.doc("partes_pedidos/"+p.id).delete(),"Pedido recusado.")},"Recusar"))))}))))));
+  const novos=Object.values(S.novos);
+  if(novos.length)kids.push(h("div",{class:"panel hl"},h("h3",{},"Acessos criados agora"),
+    h("p",{class:"small muted",style:"margin:0"},"Envie a mensagem a cada militar. A senha provisória aparece só nesta tela; no primeiro acesso é obrigatório trocar."),
+    h("div",{class:"tw"},h("table",{},h("tbody",{},novos.map(n=>{const msg=`${n.label}, seu acesso ao Livro de Partes${C.unidade?" do "+C.unidade:""}:\n${SITE()}\nE-mail: ${n.email}\nSenha provisória: ${n.senha}\nNo primeiro acesso, troque a senha.`;
+      return h("tr",{},h("td",{class:"name"},n.label),h("td",{class:"small"},n.email),h("td",{class:"mono"},n.senha),h("td",{},h("button",{onclick:()=>copiarTexto(msg,"Mensagem copiada.")},"Copiar mensagem")))}))))));
+  const fP=h("select",{},GRADS.map(g=>h("option",{value:g,selected:g==="3º SGT"},g))),fN=h("input",{placeholder:"Nome de guerra"}),fE=h("input",{type:"email",placeholder:"email@exemplo.com",autocomplete:"off"}),
+    fPa=h("select",{},Object.entries(PAPEIS).map(([k,l])=>h("option",{value:k,selected:k==="adjunto"},l)));
+  kids.push(h("form",{class:"panel",onsubmit:async ev=>{ev.preventDefault();const email=fE.value.trim().toLowerCase(),nome=fN.value.trim().toUpperCase();
+      if(!nome){toast("Informe o nome de guerra.",true);return}
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast("Informe um e-mail válido.",true);return}
+      const senha=senhaProvisoria();toast("Criando acesso…");
+      try{const uid=await criarConta(email,senha);
+        await S.db.doc("partes_usuarios/"+uid).set({email,posto:fP.value,nome,papel:fPa.value,ativo:true,trocarSenha:true,criadoEm:new Date().toISOString()});
+        S.novos[uid]={email,senha,label:`${fP.value} ${nome}`};fE.value="";fN.value="";toast("Acesso criado. Envie a mensagem ao militar.");render()}
+      catch(e){toast(e&&e.code==="auth/email-already-in-use"?"Este e-mail já tem conta (por exemplo, na escala dos oficiais). Peça ao militar para entrar no Livro de Partes com essa conta e clicar em Pedir acesso.":"Não foi possível criar o acesso.",true)}}},
+    h("h3",{},"Criar acesso"),
+    h("p",{class:"small muted",style:"margin:0"},"O adjunto preenche o livro do serviço dele. Somente leitura serve para quem só consulta (por exemplo, o comando)."),
+    h("div",{class:"gf"},h("label",{class:"f"},"Posto/graduação",fP),h("label",{class:"f"},"Nome de guerra",fN),h("label",{class:"f"},"E-mail",fE),h("label",{class:"f"},"Perfil",fPa),h("div",{},h("button",{class:"primary",type:"submit"},"Criar acesso")))));
+  const lista=[...S.usuarios].sort((a,b)=>GRADS.indexOf(a.posto)-GRADS.indexOf(b.posto)||String(a.nome).localeCompare(b.nome));
+  kids.push(h("div",{class:"panel"},h("h3",{},`Militares com acesso (${lista.length})`),h("div",{class:"tw"},h("table",{},h("tbody",{},lista.map(u=>{
+    if(S.editU===u.uid){const eP=h("select",{},GRADS.map(g=>h("option",{value:g,selected:g===u.posto},g))),eN=h("input",{value:u.nome||""}),ePa=h("select",{disabled:u.uid===S.uid},Object.entries(PAPEIS).map(([k,l])=>h("option",{value:k,selected:k===u.papel},l)));
+      return h("tr",{},h("td",{colspan:"4"},h("div",{class:"gf"},h("label",{class:"f"},"Posto/graduação",eP),h("label",{class:"f"},"Nome de guerra",eN),h("label",{class:"f"},"Perfil",ePa),
+        h("div",{class:"row",style:"gap:4px"},h("button",{class:"primary",onclick:()=>{S.editU=null;W(()=>S.db.doc("partes_usuarios/"+u.uid).update({posto:eP.value,nome:eN.value.trim().toUpperCase(),papel:u.uid===S.uid?u.papel:ePa.value}),"Dados salvos.")}},"Salvar"),h("button",{onclick:()=>{S.editU=null;render()}},"Cancelar")))))}
+    const inat=u.ativo===false;
+    return h("tr",{class:inat?"off":null},h("td",{class:"name"},militar(u)),h("td",{class:"small"},u.email),
+      h("td",{},h("span",{class:"chip"+(inat?"":u.trocarSenha?" warn":" ok")},inat?"Desativado":u.trocarSenha?"Aguardando 1º acesso":PAPEIS[u.papel]||u.papel)),
+      h("td",{},h("div",{class:"row",style:"gap:4px"},h("button",{class:"ghost",onclick:()=>{S.editU=u.uid;render()}},"Editar"),
+        h("button",{class:"ghost",onclick:()=>W(()=>firebase.auth().sendPasswordResetEmail(u.email),"E-mail de redefinição de senha enviado.")},"Redefinir senha"),
+        u.uid!==S.uid?h("button",{class:"ghost"+(inat?"":" danger"),onclick:()=>W(()=>S.db.doc("partes_usuarios/"+u.uid).update({ativo:inat}),inat?"Acesso reativado.":"Acesso desativado.")},inat?"Reativar":"Desativar"):null)))}))))))}
+async function criarConta(email,senha){const sec=firebase.apps.find(a=>a.name==="sec")||firebase.initializeApp(FIREBASE_CONFIG,"sec");
+  const cr=await sec.auth().createUserWithEmailAndPassword(email,senha);const uid=cr.user.uid;await sec.auth().signOut();return uid}
+
+/* ---------- configurações (admin) ---------- */
+function vConfig(kids,C){if(!S.cfgDraft)S.cfgDraft=JSON.parse(JSON.stringify({unidade:C.unidade,cabecalho:C.cabecalho,horaTroca:C.horaTroca,funcoes:C.funcoes,secoes:C.secoes}));const X=S.cfgDraft;
+  const ta=(arr,set)=>h("textarea",{rows:String(Math.max(3,arr.length+1)),value:arr.join("\n"),oninput:e=>set(e.target.value.split("\n").map(s=>s.trim()).filter(Boolean))});
+  kids.push(h("div",{class:"panel"},h("h3",{},"Geral"),
+    h("div",{class:"gf"},h("label",{class:"f"},"Unidade (aparece no topo)",h("input",{value:X.unidade||"",oninput:e=>X.unidade=e.target.value})),
+      h("label",{class:"f"},"Hora da troca do serviço",h("input",{type:"time",value:X.horaTroca||"08:00",oninput:e=>X.horaTroca=e.target.value}))),
+    h("label",{class:"f"},"Cabeçalho do PDF (uma linha por linha)",ta(X.cabecalho||[],v=>X.cabecalho=v)),
+    h("label",{class:"f"},"Funções sugeridas na composição do serviço (uma por linha)",ta(X.funcoes||[],v=>X.funcoes=v))));
+  kids.push(h("div",{class:"panel"},h("h3",{},"Itens da parte"),
+    h("p",{class:"small muted",style:"margin:0"},"Os livros já abertos mantêm os itens que tinham. As mudanças valem para os próximos livros."),
+    X.secoes.map((s,i)=>h("div",{class:"panel",style:"gap:8px"},
+      h("div",{class:"row spread"},h("b",{},`${i+1}.`),h("div",{class:"row",style:"gap:2px"},
+        h("button",{class:"ghost",disabled:i===0,"aria-label":"Subir",onclick:()=>{X.secoes.splice(i-1,0,X.secoes.splice(i,1)[0]);render()}},"↑"),
+        h("button",{class:"ghost",disabled:i===X.secoes.length-1,"aria-label":"Descer",onclick:()=>{X.secoes.splice(i+1,0,X.secoes.splice(i,1)[0]);render()}},"↓"),
+        h("button",{class:"ghost danger",onclick:()=>{X.secoes.splice(i,1);render()}},"Remover"))),
+      h("label",{class:"f"},"Título",h("input",{value:s.titulo,oninput:e=>s.titulo=e.target.value})),
+      h("label",{class:"f"},"Orientação ao adjunto (opcional)",h("input",{value:s.dica||"",oninput:e=>s.dica=e.target.value})),
+      h("label",{class:"f"},"Texto que já vem preenchido (opcional)",h("textarea",{rows:"2",value:s.modelo||"",oninput:e=>s.modelo=e.target.value})))),
+    h("div",{},h("button",{onclick:()=>{X.secoes.push({id:"s"+Date.now().toString(36),titulo:"Novo item",dica:"",modelo:""});render()}},"+ Item"))));
+  kids.push(h("div",{class:"sticky row",style:"justify-content:flex-end"},h("button",{onclick:()=>{S.cfgDraft=null;render()}},"Descartar mudanças"),
+    h("button",{class:"primary",onclick:()=>{const v={...X,secoes:X.secoes.filter(s=>s.titulo.trim()).map(s=>({...s,titulo:s.titulo.trim()}))};if(!v.secoes.length){toast("Deixe pelo menos um item.",true);return}
+      W(()=>S.db.doc("partes_config/geral").set(v),"Configurações salvas.").then(()=>{S.cfgDraft=null;render()})}},"Salvar configurações")))}
+
+/* ---------- PDF ---------- */
+let jspP=null;function loadPDF(){return jspP||(jspP=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+  sc.onload=()=>window.jspdf?res(window.jspdf.jsPDF):rej();sc.onerror=()=>{jspP=null;rej()};document.head.append(sc)}))}
+let logoP=null;function loadLogos(){return logoP||(logoP=Promise.all(["../img/cbmpa.png","../img/3gbm.png"].map(u=>fetch(u).then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>res({d:fr.result,w:im.width,h:im.height});im.onerror=()=>res(null);im.src=fr.result};fr.readAsDataURL(b)})).catch(()=>null))))}
+async function gerarPDF(L){toast("Gerando PDF…");if(editavel(L))await salvarAgora();
+  let jsPDF;try{jsPDF=await loadPDF()}catch(_){toast("Não foi possível carregar o gerador de PDF. Verifique a conexão.",true);return}
+  const C=cfg(),D=editavel(L)?S.draft:L,doc=new jsPDF({unit:"pt",format:"a4"}),W=595.28,H=841.89,M=50,TW=W-2*M;let y=40;
+  const[l,r]=await loadLogos();try{if(l)doc.addImage(l.d,"PNG",M-6,y,46*l.w/l.h,46);if(r){const h2=46*1.15;doc.addImage(r.d,"PNG",W-M+6-h2*r.w/r.h,y-4,h2*r.w/r.h,h2)}}catch(_){}
+  doc.setTextColor(0);doc.setFont("helvetica","bold");doc.setFontSize(11);(C.cabecalho||[]).forEach((t,i)=>doc.text(t,W/2,y+16+i*14,{align:"center"}));
+  y=Math.max(y+62,y+16+(C.cabecalho||[]).length*14+18);
+  const nova=need=>{if(y+need>H-50){doc.addPage();y=50}};
+  doc.setFontSize(14);doc.text("LIVRO DE PARTES DO ADJUNTO",W/2,y,{align:"center"});y+=18;
+  doc.setFont("helvetica","normal");doc.setFontSize(10);
+  doc.text(`Serviço das ${horaTxt(C.horaTroca)} de ${ddmmyy(L.data)} (${WD[wd(L.data)]}) às ${horaTxt(C.horaTroca)} de ${ddmmyy(addD(L.data,1))}`,W/2,y,{align:"center"});y+=22;
+  const comp=(D.composicao||[]).filter(c=>c.funcao||c.militar);
+  if(comp.length){doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("COMPOSIÇÃO DO SERVIÇO",M,y);y+=6;doc.setFontSize(10);
+    comp.forEach(c=>{nova(18);doc.setDrawColor(150);doc.setLineWidth(.5);doc.rect(M,y,TW*.38,17);doc.rect(M+TW*.38,y,TW*.62,17);
+      doc.setFont("helvetica","normal");doc.text(doc.splitTextToSize(c.funcao||"",TW*.38-8)[0]||"",M+4,y+12);doc.setFont("helvetica","bold");doc.text(doc.splitTextToSize((c.militar||"").toUpperCase(),TW*.62-8)[0]||"",M+TW*.38+4,y+12);y+=17});y+=18}
+  const secoes=L.secoes&&L.secoes.length?L.secoes:C.secoes;
+  secoes.forEach((s,i)=>{nova(40);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text(`${i+1}. ${s.titulo.toUpperCase()}`,M,y);y+=15;
+    doc.setFont("helvetica","normal");doc.setFontSize(10.5);const txt=((D.campos||{})[s.id]||"").trim()||"Sem alteração.";
+    doc.splitTextToSize(txt,TW).forEach(t=>{nova(14);doc.text(t,M,y);y+=13.5});y+=10});
+  nova(90);y+=30;doc.setDrawColor(0);doc.setLineWidth(.6);doc.line(W/2-120,y,W/2+120,y);y+=14;doc.setFont("helvetica","bold");doc.setFontSize(11);
+  doc.text((L.fechadoPor||L.adjuntoNome||"").toUpperCase(),W/2,y,{align:"center"});y+=14;doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text("Adjunto ao serviço",W/2,y,{align:"center"});
+  if(L.status==="fechado"){y+=14;doc.setFontSize(8.5);doc.setTextColor(90);doc.text(`Encerrado e assinado eletronicamente no app em ${dataHora(L.fechadoEm)}.`,W/2,y,{align:"center"})}
+  else if(doc.GState){doc.saveGraphicsState();doc.setGState(new doc.GState({opacity:.12}));doc.setTextColor(255,0,0);doc.setFontSize(80);doc.text("RASCUNHO",W/2-190,560,{angle:40});doc.restoreGraphicsState()}
+  const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Livro de partes de ${ddmmyy(L.data)} · página ${p} de ${n}`,W/2,H-24,{align:"center"})}
+  const u=URL.createObjectURL(doc.output("blob")),a=document.createElement("a");a.href=u;a.download=`LIVRO DE PARTES ${L.data}${L.status==="fechado"?"":" - RASCUNHO"}.pdf`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("PDF gerado.")}
+
+/* ---------- dados ---------- */
+let subLivro=null,subLista=null;
+function assinarLivro(){if(subLivro){subLivro();subLivro=null}S.livroOk=false;S.livro=null;S.draft=null;S.dirty=false;if(!S.db||!S.dia)return;const d=S.dia;
+  subLivro=S.db.doc("partes_livros/"+d).onSnapshot(sn=>{if(d!==S.dia)return;S.livro=sn.exists?sn.data():null;S.livroOk=true;
+    if(!S.dirty)S.draft=S.livro?JSON.parse(JSON.stringify({data:S.livro.data,campos:S.livro.campos||{},composicao:S.livro.composicao||[]})):null;
+    if(S.tab==="livro"&&editando()){S.pend=true;const el=document.getElementById("savest");if(el&&!S.dirty&&S.livro?.atualizadoEm)el.textContent=`Salvo às ${hora(S.livro.atualizadoEm)}`;return}
+    render()},e=>{console.error(e);toast("Falha ao ler o livro.",true)})}
+function assinarLista(){if(subLista){subLista();subLista=null}S.lista=[];if(!S.db||!S.mes)return;const k=S.mes;
+  subLista=S.db.collection("partes_livros").where("data",">=",k+"-01").where("data","<=",k+"-31").onSnapshot(sn=>{if(k!==S.mes)return;S.lista=sn.docs.map(d=>d.data());if(S.tab==="lista")render()},e=>console.error(e))}
+window.addEventListener("beforeunload",ev=>{if(S.dirty){salvarAgora();ev.preventDefault();ev.returnValue=""}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&S.dirty)salvarAgora()});
+
+(function(){
+  if(typeof FIREBASE_CONFIG==="undefined"||!FIREBASE_CONFIG.apiKey){S.gate="config";render();return}
+  firebase.initializeApp(FIREBASE_CONFIG);const db=firebase.firestore();S.db=db;
+  let subs=[];const off=()=>{subs.forEach(f=>{try{f()}catch(_){}});subs=[];if(subLivro){subLivro();subLivro=null}if(subLista){subLista();subLista=null}};
+  firebase.auth().onAuthStateChanged(async user=>{off();Object.assign(S,{_pedSub:0,pend:false,uid:null,email:"",me:null,config:{},usuarios:[],pedidos:[],lista:[],livro:null,livroOk:false,draft:null,dirty:false,meuPedido:null,cfgDraft:null,novos:{}});
+    if(!user){S.gate="login";render();return}
+    S.uid=user.uid;S.email=user.email||"";S.gate="carregando";render();
+    const ref=db.doc("partes_usuarios/"+user.uid);
+    /* primeiro login do administrador: as regras só deixam criar se o e-mail for o definido nelas */
+    try{const sn=await ref.get();if(!sn.exists)await ref.set({email:S.email,posto:"",nome:S.email.split("@")[0].toUpperCase(),papel:"admin",ativo:true,trocarSenha:false,criadoEm:new Date().toISOString()})}catch(_){}
+    let started=false;
+    const start=()=>{if(started)return;started=true;const C0=()=>cfg();
+      subs.push(db.doc("partes_config/geral").onSnapshot(sn=>{S.config=sn.exists?sn.data():{};if(!S.dia){S.dia=diaServico(C0());S.mes=S.dia.slice(0,7);assinarLivro();assinarLista()}rr()},e=>console.error(e)));
+      if(isAdmin()){subs.push(db.collection("partes_usuarios").onSnapshot(sn=>{S.usuarios=sn.docs.map(d=>({uid:d.id,...d.data()}));rr()},()=>{}));
+        subs.push(db.collection("partes_pedidos").onSnapshot(sn=>{S.pedidos=sn.docs.map(d=>({id:d.id,...d.data()}));rr()},()=>{}))}};
+    subs.push(ref.onSnapshot({includeMetadataChanges:true},sn=>{
+      if(!sn.exists){S.me=null;S.gate="semacesso";
+        db.doc("partes_pedidos/"+user.uid).get().then(p=>{S.meuPedido=p.exists?p.data():null;render()},()=>render());
+        if(!S._pedSub){S._pedSub=1;subs.push(db.doc("partes_pedidos/"+user.uid).onSnapshot(p=>{S.meuPedido=p.exists?p.data():null;if(S.gate==="semacesso")render()},()=>{}))}return}
+      if(sn.metadata.hasPendingWrites)return; /* espera o servidor confirmar (ex.: troca de senha) antes de ler o resto */
+      S.me={uid:user.uid,...sn.data()};
+      S.gate=S.me.ativo===false?"inativo":S.me.trocarSenha?"senha":"ok";
+      if(S.gate==="ok")start();rr()},()=>{S.gate="semacesso";render()}));
+  });
+})();
+</script>
+</body></html>
