@@ -158,7 +158,7 @@ const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase(
 const listaTxt=s=>String(s||"").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
 const normVtr=s=>{const m=String(s).toUpperCase().match(/^([A-Z]{1,5})\s*[-–]?\s*(\d{1,4})$/);return m?`${m[1]}-${m[2]}`:String(s).toUpperCase().trim()};
 const normMil=s=>String(s).replace(/°/g,"º").replace(/\s+/g," ").trim().toUpperCase();
-/* sugestões a partir do texto: viaturas (ABT-49, AR-132) e militares (2º SGT WILSON) */
+/* sugestões a partir do texto: viaturas (ABT-49, AR-132) e militares (3º SGT FULANO) */
 function achaVtrs(t){const out=new Set();for(const m of String(t||"").toUpperCase().matchAll(/\b([A-Z]{2,4})\s*[-–]?\s*(\d{1,3})\b/g)){if(!NAO_VTR.has(m[1]))out.add(`${m[1]}-${m[2]}`)}return[...out]}
 function achaMils(t){const out=new Set();const re=/\b(?:(\d)\s*[º°ª]\s*)?(TEN CEL|CEL|MAJ|CAP|TEN|ASP OF|ST|SGT|CB|SD)\s+((?:QOBM|QPBM|BM)\s+)?([A-ZÀ-Ý][A-ZÀ-Ý]+(?:\s+[A-ZÀ-Ý][A-ZÀ-Ý]+)?)\b/g;
   for(const m of String(t||"").matchAll(re))out.add(normMil(`${m[1]?m[1]+"º ":""}${m[2]} ${m[3]||""}${m[4]}`));return[...out]}
@@ -270,7 +270,7 @@ function vForm(F,C,{titulo,aoSalvar,cancelar}){
     h("div",{class:"gf"},
       h("label",{class:"f"},"Parte nº",inp("parte",{inputmode:"numeric",required:true,placeholder:"252"})),
       h("label",{class:"f"},"Data da parte",inp("data",{type:"date",required:true})),
-      h("label",{class:"f"},"CMT do S.O.S. / oficial de dia",inp("cmtSos",{list:"dl-cmt",placeholder:"1º TEN CALÁBRIA"}))),
+      h("label",{class:"f"},"CMT do S.O.S. / oficial de dia",inp("cmtSos",{list:"dl-cmt",placeholder:"1º TEN FULANO"}))),
     h("div",{class:"gf"},
       h("label",{class:"f"},"Item",inp("item",{list:"dl-item"})),
       h("label",{class:"f"},"Letra",inp("letra",{maxlength:"4",style:"max-width:90px"})),
@@ -278,7 +278,7 @@ function vForm(F,C,{titulo,aoSalvar,cancelar}){
     h("label",{class:"f"},"Texto da alteração",fTexto),boxSug,
     h("div",{class:"gf"},
       h("label",{class:"f"},"Viaturas (separe por vírgula)",inp("viaturas",{list:"dl-vtr",placeholder:"ABT-49"})),
-      h("label",{class:"f"},"Militares citados (separe por vírgula)",inp("militares",{placeholder:"2º SGT WILSON, SGT OSÓRIO"}))),
+      h("label",{class:"f"},"Militares citados (separe por vírgula)",inp("militares",{placeholder:"3º SGT FULANO, CB BELTRANO"}))),
     h("label",{class:"f"},"Foto da página (opcional)",fFoto),
     F.foto?h("img",{class:"foto",src:F.foto,alt:"Foto da página"}):F.temFoto?h("p",{class:"small muted",style:"margin:0"},"Já tem foto salva. Escolha outra para substituir."):null,
     h("div",{class:"row"},h("button",{class:"primary",type:"submit"},F.id?"Salvar alterações":"Salvar e lançar a próxima"),cancelar?h("button",{type:"button",onclick:cancelar},"Cancelar"):null))}
@@ -351,7 +351,7 @@ function vBusca(kids,C){if(S.sel){const r=S.regs.find(x=>x.id===S.sel);if(r){vDe
   kids.push(h("div",{class:"panel"},
     h("div",{class:"gf"},h("label",{class:"f"},"Buscar",fQ),
       h("label",{class:"f"},"Viatura",h("select",{onchange:e=>set("vtr",e.target.value)},h("option",{value:""},"Todas"),topV.map(([v,n])=>h("option",{value:v,selected:f.vtr===v},`${v} (${n})`)))),
-      h("label",{class:"f"},"Militar",h("input",{value:f.mil,placeholder:"WILSON",onchange:e=>set("mil",e.target.value)})),
+      h("label",{class:"f"},"Militar",h("input",{value:f.mil,placeholder:"FULANO",onchange:e=>set("mil",e.target.value)})),
       h("label",{class:"f"},"Tipo",h("select",{onchange:e=>set("tipo",e.target.value)},h("option",{value:""},"Todos"),C.tipos.map(t=>h("option",{value:t,selected:f.tipo===t},t)))),
       h("label",{class:"f"},"Situação",h("select",{onchange:e=>set("status",e.target.value)},h("option",{value:""},"Todas"),Object.entries(STATUS).map(([k,[l]])=>h("option",{value:k,selected:f.status===k},l)))),
       h("label",{class:"f"},"De",h("input",{type:"date",value:f.de,onchange:e=>set("de",e.target.value)})),
@@ -424,7 +424,7 @@ function vDocEditor(kids,C,r){const X=S.docEd,ca=X.tipo==="ca",ano=+X.data.slice
     h("div",{class:"gf"},h("label",{class:"f"},"Data do documento",inp("data",{type:"date"})),h("label",{class:"f"},"Ao (destinatário)",inp("para",{list:"dl-para",placeholder:ca?"CEL QOBM … - Comandante Operacional do CBMPA":"SD QPBM … (nome completo)"}))),
     ca?[h("div",{class:"gf"},h("label",{class:"f"},"CMT do S.O.S.",inp("cmtSos")),h("label",{class:"f"},"Linha do item",inp("itemLinha"))),
         h("label",{class:"f"},"Texto transcrito",ta("texto",6)),h("label",{class:"f"},"Fecho",ta("eu",2))]
-      :[h("div",{class:"gf"},h("label",{class:"f"},"Assunto",inp("assunto")),h("label",{class:"f"},"Recibo: nome no campo de assinatura",inp("recibo",{placeholder:"SD QPBM LUIZ SERRÃO"})),
+      :[h("div",{class:"gf"},h("label",{class:"f"},"Assunto",inp("assunto")),h("label",{class:"f"},"Recibo: nome no campo de assinatura",inp("recibo",{placeholder:"SD QPBM FULANO"})),
           h("label",{class:"f"},"Prazo para resposta (horas)",h("input",{type:"number",min:"1",value:X.prazoHoras,oninput:e=>{const o=X.prazoHoras,n=+e.target.value||0;X.prazoHoras=n;
             X.corpo=X.corpo.replace(`${pad(o)} (${extenso(o)})`,`${pad(n)} (${extenso(n)})`)}}))),
         h("label",{class:"f"},"Texto",ta("corpo",6)),
