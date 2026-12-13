@@ -60,5 +60,49 @@ service cloud.firestore {
       allow read: if admin() || (signed() && resource.data.uid == request.auth.uid);
       allow delete: if admin();
     }
+
+    // ---------- Alterações do Livro do Oficial (app em /alteracoes, coleções alt_*) ----------
+    // Troque EMAIL_ADMIN_ALTERACOES pelo e-mail de quem despacha as alterações.
+    function aExiste() { return signed() && exists(/databases/$(db)/documents/alt_usuarios/$(request.auth.uid)); }
+    function au() { return get(/databases/$(db)/documents/alt_usuarios/$(request.auth.uid)).data; }
+    function aAtivo() { return aExiste() && au().get('ativo', true) == true && au().get('trocarSenha', false) == false; }
+    function aAdmin() { return aAtivo() && au().papel == 'admin'; }
+    function aLanca() { return aAtivo() && au().papel in ['admin', 'lancador']; }
+    function semDespacho(id) { return !exists(/databases/$(db)/documents/alt_despachos/$(id)); }
+
+    match /alt_usuarios/{uid} {
+      allow read: if signed() && (request.auth.uid == uid || aAdmin());
+      allow create: if aAdmin() || (signed() && request.auth.uid == uid
+        && request.auth.token.email == 'EMAIL_ADMIN_ALTERACOES'
+        && request.resource.data.papel == 'admin');
+      allow update: if aAdmin() || (signed() && request.auth.uid == uid
+        && muda().hasOnly(['trocarSenha'])
+        && request.resource.data.trocarSenha == false);
+      allow delete: if aAdmin();
+    }
+    match /alt_pedidos/{uid} {
+      allow read: if signed() && (request.auth.uid == uid || aAdmin());
+      allow create: if signed() && request.auth.uid == uid && !aExiste()
+        && request.resource.data.email == request.auth.token.email;
+      allow delete: if aAdmin();
+    }
+    match /alt_config/{id} { allow read: if aAtivo(); allow write: if aAdmin(); }
+    // o voluntário (lancador) só vê e corrige o que ele lançou, e só até o despacho
+    match /alt_registros/{id} {
+      allow read: if aAdmin() || (aLanca() && resource.data.lancadoUid == request.auth.uid);
+      allow create: if aAdmin() || (aLanca() && request.resource.data.lancadoUid == request.auth.uid);
+      allow update: if aAdmin() || (aLanca() && resource.data.lancadoUid == request.auth.uid
+        && request.resource.data.lancadoUid == request.auth.uid && semDespacho(id));
+      allow delete: if aAdmin() || (aLanca() && resource.data.lancadoUid == request.auth.uid && semDespacho(id));
+    }
+    match /alt_fotos/{id} {
+      allow read: if aAdmin() || (aLanca() && resource.data.uid == request.auth.uid);
+      allow create: if aAdmin() || (aLanca() && request.resource.data.uid == request.auth.uid);
+      allow update: if aAdmin() || (aLanca() && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid && semDespacho(id));
+      allow delete: if aAdmin() || (aLanca() && resource.data.uid == request.auth.uid && semDespacho(id));
+    }
+    match /alt_despachos/{id} { allow read, write: if aAdmin(); }
+    match /alt_documentos/{id} { allow read, write: if aAdmin(); }
   }
 }
