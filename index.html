@@ -832,16 +832,19 @@ function vAfast(kids){
   const hj=hoje(),byId=Object.fromEntries(S.oficiais.map(o=>[o.id,o]));
   kids.push(h("div",{class:"row spread"},h("h2",{},"Férias e afastamentos"),canEdit()&&S.dl?h("button",{onclick:exportarAfast},"Exportar completo (.xlsx)"):null));
   if(canEdit()){
-    const fOf=h("select",{id:"af-of"},ordenar(S.oficiais).map(o=>h("option",{value:o.id},ofLabel(o))));
-    const fMot=h("select",{id:"af-mot"},MOTIVOS.map(([m,s])=>h("option",{value:m},`${m} (${s})`)));
-    const fIni=h("input",{id:"af-ini",type:"date",value:hj}),fFim=h("input",{id:"af-fim",type:"date",value:addD(hj,29)});
-    const fObs=h("input",{id:"af-obs",placeholder:"Ex.: OP VERÃO, LTPF, CCIFA",autocomplete:"off"});
-    kids.push(h("form",{class:"panel",onsubmit:ev=>{ev.preventDefault();
+    const ea=S.editAf?S.afast.find(a=>a.id===S.editAf):null;if(S.editAf&&!ea)S.editAf=null;
+    const fOf=h("select",{id:"af-of"},ordenar(S.oficiais).map(o=>h("option",{value:o.id,selected:ea?.oficialId===o.id},ofLabel(o))));
+    const fMot=h("select",{id:"af-mot"},MOTIVOS.map(([m,s])=>h("option",{value:m,selected:ea?.motivo===m},`${m} (${s})`)));
+    const fIni=h("input",{id:"af-ini",type:"date",value:ea?ea.inicio:hj}),fFim=h("input",{id:"af-fim",type:"date",value:ea?ea.fim:addD(hj,29)});
+    const fObs=h("input",{id:"af-obs",placeholder:"Ex.: OP VERÃO, LTPF, CCIFA",autocomplete:"off",value:ea?.obs||""});
+    kids.push(h("form",{class:"panel"+(ea?" hl":""),onsubmit:ev=>{ev.preventDefault();
       if(!fIni.value||!fFim.value||fFim.value<fIni.value){toast("O fim deve ser igual ou posterior ao início.",true);return}
-      W(()=>S.db.collection("afastamentos").add({oficialId:fOf.value,motivo:fMot.value,inicio:fIni.value,fim:fFim.value,obs:fObs.value.trim().toUpperCase()}),"Afastamento registrado.");fObs.value=""}},
-      h("h3",{},"Registrar afastamento"),
+      const dados={oficialId:fOf.value,motivo:fMot.value,inicio:fIni.value,fim:fFim.value,obs:fObs.value.trim().toUpperCase()};
+      if(ea){S.editAf=null;W(()=>S.db.doc("afastamentos/"+ea.id).update(dados),"Afastamento atualizado.")}
+      else{W(()=>S.db.collection("afastamentos").add(dados),"Afastamento registrado.");fObs.value=""}}},
+      h("h3",{},ea?`Editar afastamento de ${ofLabel(S.oficiais.find(o=>o.id===ea.oficialId)||{posto:"",nome:"?"})}`:"Registrar afastamento"),
       h("div",{class:"gf"},h("label",{class:"f"},"Oficial",fOf),h("label",{class:"f"},"Motivo",fMot),h("label",{class:"f"},"Início",fIni),h("label",{class:"f"},"Fim (inclusive)",fFim),h("label",{class:"f"},"Observação",fObs),
-        h("div",{},h("button",{class:"primary",type:"submit"},"Registrar"))),
+        h("div",{class:"row"},h("button",{class:"primary",type:"submit"},ea?"Salvar alterações":"Registrar"),ea?h("button",{type:"button",onclick:()=>{S.editAf=null;render()}},"Cancelar"):null)),
       h("p",{class:"small muted",style:"margin:0"},"Escalas já geradas não mudam sozinhas: os dias afetados aparecem com conflito (!). Use Refazer na aba Escala para redistribuir.")))}
   vPedidosAfast(kids,byId,hj);
   const todos=[...S.afast].sort((a,b)=>b.inicio.localeCompare(a.inicio));
@@ -853,7 +856,7 @@ function vAfast(kids){
     return h("tr",{},h("td",{},h("span",{class:"muted small"},(byId[a.oficialId]?.posto||"")+" "),h("span",{class:"name"},byId[a.oficialId]?.nome||"(excluído)")),
       h("td",{},h("span",{class:"chip warn"},SIGLA[a.motivo]||"AF")," ",a.motivo,a.obs?h("span",{class:"muted small"}," · "+a.obs):null),
       h("td",{class:"mono small"},`${ddmmyy(a.inicio)} a ${ddmmyy(a.fim)}`),h("td",{class:"num"},diff(a.inicio,a.fim)+1),h("td",{},st),
-      canEdit()?h("td",{},confirmar("af:"+a.id,null,"Remover",()=>W(()=>S.db.doc("afastamentos/"+a.id).delete(),"Afastamento removido."))||h("button",{class:"ghost danger",onclick:()=>{S.confirm="af:"+a.id;render()}},"Remover")):null)});
+      canEdit()?h("td",{},confirmar("af:"+a.id,null,"Remover",()=>W(()=>S.db.doc("afastamentos/"+a.id).delete(),"Afastamento removido."))||h("div",{class:"row",style:"gap:2px;flex-wrap:nowrap"},h("button",{class:"ghost",onclick:()=>{S.editAf=a.id;render();window.scrollTo({top:0,behavior:"smooth"})}},"Editar"),h("button",{class:"ghost danger",onclick:()=>{S.confirm="af:"+a.id;render()}},"Remover"))):null)});
   kids.push(h("div",{class:"panel"},h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{},"Oficial"),h("th",{},"Motivo"),h("th",{},"Período"),h("th",{class:"num"},"Dias"),h("th",{},"Situação"),canEdit()?h("th",{},""):null)),h("tbody",{},rows)))));
 }
 
