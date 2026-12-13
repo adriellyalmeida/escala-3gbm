@@ -9,8 +9,18 @@ Guia para o Claude trabalhar neste repositório. Responda em português.
 - A segurança fica nas **regras do Firestore** (`firestore.rules`). O arquivo do repositório tem o marcador `EMAIL_DO_ESCALANTE`; o e-mail real só é colado no console do Firebase. **Nunca** coloque e-mail, nomes, MF ou dados da escala no repositório (ele é público).
 - Ao mudar permissões, altere `firestore.rules` **e** avise a escalante para colar a nova versão no console (Firestore Database > Regras > Publicar), trocando o marcador pelo e-mail dela.
 
+## Livro de Partes (app independente, pasta `partes/`)
+- Endereço: https://adriellyalmeida.github.io/escala-3gbm/partes/ . Arquivo único `partes/index.html`, com `partes/firebase-config.js` próprio (hoje aponta para o mesmo projeto Firebase; para separar, basta trocar esse arquivo).
+- **Não depende da escala dos oficiais**: usa só as coleções `partes_usuarios`, `partes_pedidos`, `partes_config/geral` e `partes_livros/{AAAA-MM-DD}`. Não ler nem gravar coleções da escala a partir dele.
+- Perfis: `admin` (cria acessos, configura itens da parte, reabre e apaga livros), `adjunto` (abre e preenche o livro do seu serviço), `leitor` (só consulta). Quem preenche é o adjunto.
+- O livro é aberto pelo adjunto, salvo automaticamente, e ao "Encerrar e assinar" fica travado; só o admin reabre. Cada livro guarda a lista de itens da época em que foi aberto.
+- O serviço vai da hora da troca (`horaTroca`, padrão 08:00) até a mesma hora do dia seguinte; antes da hora da troca, o "serviço de hoje" é o de ontem.
+- Regras em `firestore.rules` (bloco "Livro de Partes", marcador `EMAIL_ADMIN_LIVRO`).
+- Próximas etapas previstas: mapas (viaturas: hora e hodômetro de saída; mapa da hora e ronda; ID das ocorrências), preenchidos pelo auxiliar mais antigo; depois memorandos. Unir tudo num app só fica para depois da aprovação.
+
 ## Arquivos
-- `index.html`: o app inteiro.
+- `index.html`: o app da escala inteiro.
+- `partes/`: o app do Livro de Partes.
 - `firebase-config.js`: configuração pública do Firebase (não é segredo).
 - `firestore.rules`: regras de segurança (cópia de referência).
 - `manifest.webmanifest`, `img/`: ícones e brasões (usados também nos PDFs).
