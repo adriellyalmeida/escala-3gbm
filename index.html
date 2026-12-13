@@ -772,20 +772,22 @@ function vOficiais(kids){
       h("h3",{},eo?`Editar ${ofLabel(eo)}`:"Cadastrar oficial"),
       h("div",{class:"gf"},h("label",{class:"f"},"Posto",fPosto),h("label",{class:"f"},"Nome de guerra",fNome),h("label",{class:"f"},"Antiguidade",fAnt),h("label",{class:"f"},"Quadro",fQd),h("label",{class:"f"},"Nome completo",fNc),h("label",{class:"f"},"MF",fMf),
         h("div",{class:"row"},h("button",{class:"primary",type:"submit"},eo?"Salvar":"Cadastrar"),eo?h("button",{type:"button",onclick:()=>{S.editOf=null;render()}},"Cancelar"):null)),
-      h("p",{class:"small muted",style:"margin:0"},"A ordem segue o posto e, dentro dele, o número de antiguidade (1 = mais antigo). Quadro, nome completo e MF aparecem no documento de troca.")))}
+      h("p",{class:"small muted",style:"margin:0"},"A ordem segue o posto e, dentro dele, o número de antiguidade (1 = mais antigo). A antiguidade também pode ser digitada direto na tabela abaixo. Quadro, nome completo e MF aparecem no documento de troca.")))}
   if(!S.oficiais.length){kids.push(h("div",{class:"panel"},h("h3",{},"Nenhum oficial cadastrado"),h("ol",{class:"steps"},h("li",{},"Cadastre os oficiais com posto, nome de guerra e antiguidade."),h("li",{},"Registre férias e afastamentos."),h("li",{},"Em Regras e datas, cadastre pontos facultativos e escala corrida."),h("li",{},"Na aba Escala, gere e publique o mês."))));return}
   const rows=ordenar(S.oficiais).map((o,i)=>{const a=afastamento(o.id,hj,S.afast),conc=concorre(o,C);
     const acts=canEdit()?(confirmar("del:"+o.id,null,"Excluir",()=>W(()=>S.db.doc("oficiais/"+o.id).delete(),"Oficial excluído."))
       ||h("div",{class:"row",style:"gap:2px"},h("button",{class:"ghost",onclick:()=>{S.editOf=o.id;render();window.scrollTo({top:0})}},"Editar"),
         h("button",{class:"ghost",onclick:()=>W(()=>S.db.doc("oficiais/"+o.id).update({ativo:o.ativo===false}),o.ativo===false?"Oficial reativado.":"Oficial desativado.")},o.ativo===false?"Ativar":"Desativar"),
         h("button",{class:"ghost danger",onclick:()=>{S.confirm="del:"+o.id;render()}},"Excluir"))):null;
-    return h("tr",{class:o.ativo===false?"off":""},h("td",{class:"num"},i+1),h("td",{},o.posto),h("td",{class:"name"},o.nome),
+    const ant=canEdit()?h("input",{type:"number",min:"1",value:o.antiguidade??"",placeholder:"—","aria-label":`Antiguidade de ${o.nome}`,style:"width:72px;padding:4px 6px;text-align:right",
+        onchange:ev=>{const v=+ev.target.value||null;if(v!==(o.antiguidade??null))W(()=>S.db.doc("oficiais/"+o.id).update({antiguidade:v}),`Antiguidade de ${o.nome} salva.`)}}):(o.antiguidade??"—");
+    return h("tr",{class:o.ativo===false?"off":""},h("td",{class:"num"},i+1),h("td",{},o.posto),h("td",{class:"num"},ant),h("td",{class:"small muted"},o.quadro||""),h("td",{class:"name"},o.nome),
       h("td",{},conc?h("span",{class:"chip ok"},"Concorre"):h("span",{class:"chip"},o.ativo===false?"Inativo":"Não concorre")),
       h("td",{},a?h("span",{class:"chip warn"},`${SIGLA[a.motivo]||"AF"} até ${ddmm(a.fim)}`):"—"),
       h("td",{},(()=>{const u=S.usuarios.find(x=>x.oficialId===o.id);if(!canEdit())return "";if(!u)return h("span",{class:"chip"},"Sem acesso");
         return h("span",{class:"chip"+(u.trocarSenha?" warn":" ok")},u.uid===S.uid?"Você":u.trocarSenha?"Aguardando 1º acesso":"Com acesso")})()),
       canEdit()?h("td",{},acts):null)});
-  kids.push(h("div",{class:"panel"},h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{class:"num"},"Ord."),h("th",{},"Posto"),h("th",{},"Nome de guerra"),h("th",{},"Escala"),h("th",{},"Hoje"),h("th",{},canEdit()?"Acesso":""),canEdit()?h("th",{},""):null)),h("tbody",{},rows)))));
+  kids.push(h("div",{class:"panel"},h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{class:"num"},"Ord."),h("th",{},"Posto"),h("th",{class:"num",title:"Número na lista de antiguidade do posto (1 = mais antigo)"},"Antiguidade"),h("th",{},"Quadro"),h("th",{},"Nome de guerra"),h("th",{},"Escala"),h("th",{},"Hoje"),h("th",{},canEdit()?"Acesso":""),canEdit()?h("th",{},""):null)),h("tbody",{},rows)))));
 }
 
 function vAcessos(kids){const C=cfg();
