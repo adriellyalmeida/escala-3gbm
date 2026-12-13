@@ -1,0 +1,655 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alterações do Livro do Oficial · 3º GBM</title>
+<meta name="theme-color" content="#b3121b">
+<link rel="icon" href="../img/icone-192.png">
+<link rel="apple-touch-icon" href="../img/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Alterações do Livro do Oficial: mesmo visual dos outros apps; app independente (coleções alt_*). */
+:root{
+  --brand:#d4231b; --brand-deep:#b01a13; --brand-ink:#ffffff;
+  --bg:#f3f4f6; --surface:#ffffff; --sunk:#eef0f3; --ink:#1e2228; --muted:#646b75; --line:#e1e4e8;
+  --red:#c8221a; --red-bg:#fdeeed; --red-line:#f3c4c1; --warn:#9a5b00; --warn-bg:#fff3dc; --ok:#1f7a45; --ok-bg:#e4f4ea; --info:#2a5db0;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --brand:#c42019; --brand-deep:#a31812; --brand-ink:#ffffff;
+  --bg:#111316; --surface:#1a1d21; --sunk:#22262b; --ink:#e8eaed; --muted:#9aa1aa; --line:#2d3238;
+  --red:#ff7b72; --red-bg:#2d1817; --red-line:#5a2622; --warn:#e8ad4d; --warn-bg:#2c2312; --ok:#6fcf97; --ok-bg:#15281d; --info:#8ab4f8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --brand:#c42019; --brand-deep:#a31812; --brand-ink:#ffffff;
+  --bg:#111316; --surface:#1a1d21; --sunk:#22262b; --ink:#e8eaed; --muted:#9aa1aa; --line:#2d3238;
+  --red:#ff7b72; --red-bg:#2d1817; --red-line:#5a2622; --warn:#e8ad4d; --warn-bg:#2c2312; --ok:#6fcf97; --ok-bg:#15281d; --info:#8ab4f8; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--brand)}
+.in{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.band{background:var(--brand);color:var(--brand-ink)}
+.band .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;padding-block:12px}
+.mark{display:flex;align-items:center;gap:12px;min-width:0}
+.seal{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.85);display:grid;place-items:center;font:700 13px/1 var(--f-display);letter-spacing:.04em;background:var(--brand-deep)}
+.mark-t{display:flex;flex-direction:column;min-width:0}
+.mark-t b{font:700 22px/1.05 var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+.mark-t span{font-size:13px;opacity:.9}
+.unit{font:600 15px/1.2 var(--f-body);opacity:.95;text-align:right}
+.tabbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tab{font:600 15px/1 var(--f-body);background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:14px 12px 12px;cursor:pointer;white-space:nowrap;border-radius:0}
+.tab[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand)}
+.tab:hover{color:var(--ink)}
+main.in{padding-block:20px 56px;display:flex;flex-direction:column;gap:18px}
+h2{font:700 26px/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;margin:0;text-wrap:balance}
+h3{font:700 14px/1.2 var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.spread{justify-content:space-between}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel.hl{border-color:var(--brand)}
+.muted{color:var(--muted)} .small{font-size:14px} .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+button{font:600 15px/1 var(--f-body);border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+button.primary:hover{background:var(--brand-deep)}
+button.danger{color:var(--red)}
+button.ghost{border-color:transparent;background:none;padding:7px 9px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+input,select{font:16px/1.3 var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-width:0;width:100%}
+input[type=checkbox]{width:auto}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);min-width:0}
+.gf{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 12px/1 var(--f-body);letter-spacing:.05em;text-transform:uppercase;padding:5px 8px;border-radius:4px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.red{background:var(--red-bg);color:var(--red)}
+.note{border-radius:8px;padding:12px 14px;background:var(--sunk);font-size:15px}
+.note.warn{background:var(--warn-bg)}
+/* tabelas */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font:700 12px/1.2 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.name{font:700 17px/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:6px;font-size:15px;z-index:20;max-width:calc(100% - 32px)}
+.toast.err{background:var(--red);color:#fff}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.login{max-width:380px;margin:40px auto;display:grid;gap:14px}
+.login img.brasao{width:72px;height:auto;justify-self:center}
+.userbox{display:flex;gap:8px;align-items:center;font-size:13px;color:inherit;opacity:.95}
+.userbox button{padding:4px 10px;font-size:13px;color:#fff;border:1px solid rgba(255,255,255,.6);background:transparent}
+.mark img{width:34px;height:auto}
+textarea{font:16px/1.45 var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%;resize:vertical;min-height:84px}
+textarea:disabled,input:disabled,select:disabled{background:var(--sunk);color:var(--ink);opacity:1}
+.sec{display:flex;flex-direction:column;gap:6px}
+.sec h4{font:700 18px/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;margin:0}
+.sec .dica{font-size:14px;color:var(--muted);margin:0}
+.ro{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.dnav{display:flex;align-items:center;gap:2px}
+.dnav h2{min-width:13ch;text-align:center}
+.dnav input[type=date]{width:auto}
+.comp td{padding:6px 6px}
+.comp input,.comp select{padding:7px 8px}
+@media (max-width:700px){.comp tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--line)}.comp td{border:0;width:auto!important;padding:4px}.comp td:nth-child(3){grid-column:2;grid-row:1/3;align-self:center}}
+.save{font-size:13px;color:var(--muted)}
+.sticky{position:sticky;bottom:0;background:var(--bg);padding-block:10px;border-top:1px solid var(--line);z-index:4}
+details>summary{cursor:pointer;font-weight:600}
+/* específicos das alterações */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip.btn{cursor:pointer;border:1px solid transparent}
+.chip.btn:hover{border-color:var(--muted)}
+.chip.sel{background:var(--brand);color:var(--brand-ink)}
+.chip.info{background:var(--sunk);color:var(--info)}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--sunk)}
+.trunc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:520px}
+.quote{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:10px 12px;border-left:3px solid var(--brand);background:var(--sunk);border-radius:0 6px 6px 0;font-style:italic}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:15px}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.foto{max-width:100%;max-height:420px;border:1px solid var(--line);border-radius:6px}
+.tag{font:600 13px/1 var(--f-mono);padding:4px 7px;border-radius:4px;background:var(--red-bg);color:var(--red)}
+</style></head><body>
+
+<header class="band"><div class="in">
+  <div class="mark"><img src="../img/3gbm.png" alt="" aria-hidden="true"><div class="mark-t"><b>Alterações do Livro</b><span>Livro de partes do oficial</span></div></div>
+  <div class="row" style="gap:12px"><div class="unit" id="unit"></div><div class="userbox" id="userbox"></div></div>
+</div></header>
+<nav class="tabbar"><div class="in tabs" role="tablist" id="tabs"></div></nav>
+<main class="in" id="app"><p class="muted">Carregando…</p></main>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="../firebase-config.js"></script>
+<script>
+/* Alterações do Livro de Partes do Oficial.
+   Voluntários do ADM (perfil "lancador") digitam as alterações do livro manuscrito.
+   A administradora despacha, acompanha, consulta (ex.: tudo da VTR ABT-49) e emite cópia autêntica e memorando em PDF.
+   Coleções: alt_usuarios, alt_pedidos, alt_config (geral, contadores), alt_registros, alt_fotos, alt_despachos, alt_documentos. */
+
+/* ---------- constantes ---------- */
+const GRADS=["Cel","Ten Cel","Maj","Cap","1º Ten","2º Ten","Asp Of","ST","1º SGT","2º SGT","3º SGT","CB","SD"];
+const PAPEIS={admin:"Administrador(a)",lancador:"Lançador (ADM)"};
+const STATUS={pendente:["Aguardando despacho","warn"],providencia:["Em providência","info"],resolvida:["Resolvida","ok"],arquivada:["Arquivada",""]};
+const DEF={unidade:"3º GBM",cidade:"Ananindeua-PA",
+  cabecalho:["CORPO DE BOMBEIROS MILITAR DO PARÁ E","COORDENADORIA ESTADUAL DE DEFESA CIVIL","3° GRUPAMENTO BOMBEIRO MILITAR"],
+  livro:"LIVRO DO 3º GBM",livroMemo:"Livro de Partes do Oficial de Dia",
+  rodape:[],
+  sigNome:"",sigPosto:"",sigFuncao:"",
+  itens:[{rotulo:"VII - Participação",abertura:"Participo a V. Sª. que,"}],
+  tipos:["Viatura","Material / equipamento","Pessoal / efetivo","Disciplinar","Instalações","Ocorrência","Comunicações","Outros"],
+  destinatarios:[],
+  memoAssunto:"JUSTIFICATIVA",memoPrazo:48,
+  memoModelo:"Solicita-se a Vossa Senhoria que forneça, no prazo de {prazo} horas, informações acerca de [descreva o fato], conforme registrado no {livro}, na Parte nº {parte}, de {dia}."};
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const NAO_VTR=new Set(["SGT","CB","SD","TEN","CEL","MAJ","CAP","ST","ASP","GU","CH","ITEM","ART","HS","KM","BR","PA","TV","SN","CEP","ID","QOBM","QPBM","NR","NO","DE","DO","DA","AS","AO","ATE","HRS","MIN","CPF","RG","MF","BM","GBM","OBM"]);
+
+/* ---------- datas e textos ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const hoje=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const ddmmyy=s=>s?`${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(0,4)}`:"";
+const dataHora=t=>{if(!t)return"";const d=new Date(t);return`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):"";
+const dataLonga=s=>s?`${+s.slice(8,10)} de ${cap(MESES[+s.slice(5,7)-1])} de ${s.slice(0,4)}`:"";
+const diaMes=s=>s?`${+s.slice(8,10)} de ${MESES[+s.slice(5,7)-1]}`:"";
+const addH=(iso,horas)=>new Date(new Date(iso+"T12:00:00").getTime()+horas*36e5).toISOString().slice(0,10);
+const nomeProprio=s=>String(s||"").toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\s(De|Da|Do|Das|Dos|E)(?=\s)/g,m=>m.toLowerCase());
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase();
+const listaTxt=s=>String(s||"").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
+const normVtr=s=>{const m=String(s).toUpperCase().match(/^([A-Z]{1,5})\s*[-–]?\s*(\d{1,4})$/);return m?`${m[1]}-${m[2]}`:String(s).toUpperCase().trim()};
+const normMil=s=>String(s).replace(/°/g,"º").replace(/\s+/g," ").trim().toUpperCase();
+/* sugestões a partir do texto: viaturas (ABT-49, AR-132) e militares (3º SGT FULANO) */
+function achaVtrs(t){const out=new Set();for(const m of String(t||"").toUpperCase().matchAll(/\b([A-Z]{2,4})\s*[-–]?\s*(\d{1,3})\b/g)){if(!NAO_VTR.has(m[1]))out.add(`${m[1]}-${m[2]}`)}return[...out]}
+function achaMils(t){const out=new Set();const re=/\b(?:(\d)\s*[º°ª]\s*)?(TEN CEL|CEL|MAJ|CAP|TEN|ASP OF|ST|SGT|CB|SD)\s+((?:QOBM|QPBM|BM)\s+)?([A-ZÀ-Ý][A-ZÀ-Ý]+(?:\s+[A-ZÀ-Ý][A-ZÀ-Ý]+)?)\b/g;
+  for(const m of String(t||"").matchAll(re))out.add(normMil(`${m[1]?m[1]+"º ":""}${m[2]} ${m[3]||""}${m[4]}`));return[...out]}
+/* número por extenso (feminino: "quarenta e oito horas") */
+function extenso(n){n=Math.floor(+n||0);if(n===0)return"zero";
+  const U=["","uma","duas","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","quatorze","quinze","dezesseis","dezessete","dezoito","dezenove"],
+    D=["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"],
+    C=["","cento","duzentas","trezentas","quatrocentas","quinhentas","seiscentas","setecentas","oitocentas","novecentas"];
+  if(n===100)return"cem";if(n>999)return String(n);
+  const p=[];const c=Math.floor(n/100),r=n%100;if(c)p.push(C[c]);if(r){if(r<20)p.push(U[r]);else{const d=Math.floor(r/10),u=r%10;p.push(u?`${D[d]} e ${U[u]}`:D[d])}}return p.join(" e ")}
+const pdfTxt=s=>String(s||"").replace(/[“”„″]/g,'"').replace(/[‘’‚′]/g,"'").replace(/[–—]/g,"-").replace(/…/g,"...").replace(/ /g," ");
+
+/* ---------- estado ---------- */
+const S={gate:"carregando",tab:"lancar",config:{},cont:{},usuarios:[],pedidos:[],novos:{},confirm:null,meuPedido:null,
+  regs:[],regsOk:false,desp:{},docs:[],meus:[],f:{q:"",vtr:"",mil:"",tipo:"",status:"",de:"",ate:""},sel:null,edReg:null,docEd:null,form:null,fotos:{}};
+const cfg=()=>{const c={...DEF,...(S.config||{})};if(!Array.isArray(c.itens)||!c.itens.length)c.itens=DEF.itens;if(!Array.isArray(c.tipos)||!c.tipos.length)c.tipos=DEF.tipos;return c};
+const isAdmin=()=>S.me?.papel==="admin";
+const militar=u=>u?`${u.posto||""} ${u.nome||""}`.trim():"";
+const SITE=()=>location.origin+location.pathname.replace(/index\.html$/,"");
+function senhaProvisoria(){const A="23456789abcdefghjkmnpqrstuvwxyz",r=crypto.getRandomValues(new Uint32Array(8));let c="";r.forEach(n=>c+=A[n%A.length]);return "3gbm-"+c}
+const stOf=id=>(S.desp[id]&&S.desp[id].status)||"pendente";
+const chipSt=st=>h("span",{class:"chip "+(STATUS[st]?.[1]||"")},STATUS[st]?.[0]||st);
+const pad3=n=>String(n).padStart(3,"0");
+const docNum=d=>`${d.tipo==="ca"?pad(d.numero):pad3(d.numero)}/${d.ano}`;
+
+/* ---------- utilidades de tela ---------- */
+function h(tag,attrs,...kids){const el=document.createElement(tag);
+  for(const[k,v]of Object.entries(attrs||{})){if(v==null||v===false)continue;
+    if(k.startsWith("on"))el.addEventListener(k.slice(2),v);else if(k==="class")el.className=v;else if(k==="value")el.value=v;else el.setAttribute(k,v===true?"":v)}
+  for(const c of kids.flat()){if(c==null||c===false)continue;el.append(c.nodeType?c:document.createTextNode(String(c)))}
+  return el}
+let toastT;function toast(msg,err){const t=document.getElementById("toast");t.textContent=msg;t.className="toast"+(err?" err":"");t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3800)}
+function erroMsg(e){return e&&e.code==="permission-denied"?"Sem permissão para esta ação.":"Não foi possível salvar. Tente de novo."}
+let wq=Promise.resolve();
+function W(fn,ok,errMsg){wq=wq.then(fn).then(()=>ok&&toast(ok)).catch(e=>{console.error(e);toast(errMsg&&e&&e.code==="permission-denied"?errMsg:erroMsg(e),true)});return wq}
+const confirmar=(key,pergunta,rotulo,acao,cls="danger")=>S.confirm===key
+  ?h("span",{class:"row",style:"gap:6px"},pergunta?h("span",{class:"small"},pergunta):null,h("button",{class:cls,onclick:()=>{S.confirm=null;acao()}},rotulo),h("button",{onclick:()=>{S.confirm=null;render()}},"Cancelar"))
+  :null;
+const pedirConf=(key,rotulo,cls="")=>h("button",{class:cls,onclick:()=>{S.confirm=key;render()}},rotulo);
+function copiarTexto(txt,ok){const fb=()=>{const ta=h("textarea",{style:"position:fixed;opacity:0"});ta.value=txt;document.body.append(ta);ta.select();let r=false;try{r=document.execCommand("copy")}catch(_){}ta.remove();toast(r?ok:"Não foi possível copiar.",!r)};
+  try{navigator.clipboard.writeText(txt).then(()=>toast(ok),fb)}catch(_){fb()}}
+const editando=()=>{const a=document.activeElement;return!!(a&&a.closest&&a.closest("[data-ed]")&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
+const rr=()=>{if(editando())S.pend=true;else render()};
+document.addEventListener("focusout",()=>setTimeout(()=>{if(S.pend&&!editando()){S.pend=false;render()}},0));
+const dl=(id,vals)=>h("datalist",{id},[...new Set(vals.filter(Boolean))].sort().map(v=>h("option",{value:v})));
+
+/* ---------- render ---------- */
+function tabsDe(){return isAdmin()?[["busca","Alterações"],["lancar","Lançar"],["docs","Documentos"],["pessoas","Acessos"],["config","Configurações"],["perfil","Meu perfil"]]
+  :[["lancar","Lançar"],["meus","Meus lançamentos"],["perfil","Meu perfil"]]}
+function render(){renderUserbox();if(S.gate!=="ok"){renderGate();return}
+  const C=cfg();document.getElementById("unit").textContent=C.unidade||"";
+  const tabs=tabsDe();if(!tabs.some(([k])=>k===S.tab))S.tab=tabs[0][0];
+  document.getElementById("tabs").replaceChildren(...tabs.map(([k,l])=>h("button",{class:"tab",role:"tab","aria-selected":String(S.tab===k),onclick:()=>{S.tab=k;S.confirm=null;if(k==="busca")S.sel=null;render()}},l,
+    k==="pessoas"&&S.pedidos.length?` (${S.pedidos.length})`:"",k==="docs"&&memosVencidos().length?` (${memosVencidos().length})`:"")));
+  const kids=[];
+  ({busca:vBusca,lancar:vLancar,meus:vMeus,docs:vDocs,pessoas:vPessoas,config:vConfig,perfil:vPerfil})[S.tab](kids,C);
+  const y=window.scrollY;document.getElementById("app").replaceChildren(...kids);window.scrollTo(0,y)}
+
+function renderUserbox(){const b=document.getElementById("userbox");if(!b)return;
+  b.replaceChildren(...(S.uid?[h("span",{title:S.email||""},(militar(S.me)||S.email).toUpperCase()),h("button",{class:"ghost",onclick:()=>firebase.auth().signOut()},"Sair")]:[]))}
+
+function renderGate(){const app=document.getElementById("app");document.getElementById("tabs").replaceChildren();const kids=[];
+  if(S.gate==="carregando")kids.push(h("p",{class:"muted"},"Carregando…"));
+  else if(S.gate==="config")kids.push(h("div",{class:"note warn"},"Configuração do Firebase ausente (firebase-config.js)."));
+  else if(S.gate==="login"){const fE=h("input",{type:"email",autocomplete:"username",required:true}),fS=h("input",{type:"password",autocomplete:"current-password",required:true});
+    kids.push(h("form",{class:"panel login",onsubmit:async ev=>{ev.preventDefault();try{await firebase.auth().signInWithEmailAndPassword(fE.value.trim(),fS.value)}catch(e){toast(["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-email"].includes(e&&e.code)?"E-mail ou senha incorretos.":e&&e.code==="auth/too-many-requests"?"Muitas tentativas. Aguarde alguns minutos.":"Não foi possível entrar.",true)}}},
+      h("img",{class:"brasao",src:"../img/3gbm.png",alt:"3º GBM"}),h("h2",{style:"text-align:center;margin:0"},"Alterações do Livro"),
+      h("label",{class:"f"},"E-mail",fE),h("label",{class:"f"},"Senha",fS),h("button",{class:"primary",type:"submit"},"Entrar"),
+      h("button",{type:"button",class:"ghost",onclick:()=>{const em=fE.value.trim();if(!em){toast("Digite seu e-mail e clique de novo.",true);return}
+        const m="Se o e-mail estiver cadastrado, você vai receber o link para criar nova senha.";firebase.auth().sendPasswordResetEmail(em).then(()=>toast(m),()=>toast(m))}},"Esqueci minha senha")))}
+  else if(S.gate==="semacesso"){const p=S.meuPedido;
+    if(p)kids.push(h("div",{class:"panel login"},h("h3",{},"Pedido de acesso enviado"),h("p",{style:"margin:0"},`${militar(p)}: aguarde a liberação do seu acesso.`),h("button",{onclick:()=>firebase.auth().signOut()},"Sair")));
+    else{const fP=h("select",{},GRADS.map(g=>h("option",{value:g,selected:g==="3º SGT"},g))),fN=h("input",{placeholder:"Nome de guerra",required:true});
+      kids.push(h("form",{class:"panel login",onsubmit:ev=>{ev.preventDefault();const nome=fN.value.trim().toUpperCase();if(!nome){toast("Informe o nome de guerra.",true);return}
+          W(()=>S.db.doc("alt_pedidos/"+S.uid).set({email:S.email,posto:fP.value,nome,criadoEm:new Date().toISOString()}),"Pedido enviado.")}},
+        h("h3",{},"Esta conta ainda não tem acesso"),
+        h("p",{class:"small muted",style:"margin:0"},"Se você já usa outro app do 3º GBM, pode usar o mesmo login. Peça o acesso abaixo e aguarde a liberação."),
+        h("div",{class:"gf"},h("label",{class:"f"},"Posto/graduação",fP),h("label",{class:"f"},"Nome de guerra",fN)),
+        h("button",{class:"primary",type:"submit"},"Pedir acesso"),h("button",{type:"button",onclick:()=>firebase.auth().signOut()},"Sair")))}}
+  else if(S.gate==="inativo")kids.push(h("div",{class:"panel login"},h("h3",{},"Acesso suspenso"),h("p",{style:"margin:0"},"Seu acesso está desativado."),h("button",{onclick:()=>firebase.auth().signOut()},"Sair")));
+  else if(S.gate==="senha"){const f1=h("input",{type:"password",autocomplete:"new-password"}),f2=h("input",{type:"password",autocomplete:"new-password"});
+    kids.push(h("form",{class:"panel login",onsubmit:ev=>{ev.preventDefault();trocarSenha(f1.value,f2.value)}},h("h3",{},"Crie sua senha"),h("p",{class:"small muted",style:"margin:0"},"Primeiro acesso: troque a senha provisória por uma sua, com pelo menos 8 caracteres."),
+      h("label",{class:"f"},"Nova senha",f1),h("label",{class:"f"},"Repita a nova senha",f2),h("button",{class:"primary",type:"submit"},"Salvar senha")))}
+  app.replaceChildren(...kids)}
+
+/* ---------- formulário de lançamento (novo ou edição) ---------- */
+function novoForm(base){const C=cfg();return{id:null,parte:base?.parte||"",data:base?.data||hoje(),cmtSos:base?.cmtSos||"",item:base?.item||C.itens[0].rotulo,letra:base?.letra||"A",
+  tipo:"",texto:"",viaturas:"",militares:"",foto:null,fotoNova:false}}
+const proxLetra=l=>{const s=String(l||"").trim().toUpperCase();if(/^[A-Y]$/.test(s))return String.fromCharCode(s.charCodeAt(0)+1);if(/^\d+$/.test(s))return String(+s+1);return s};
+function formDeReg(r){return{id:r.id,parte:r.parte||"",data:r.data||"",cmtSos:r.cmtSos||"",item:r.item||"",letra:r.letra||"",tipo:r.tipo||"",texto:r.texto||"",
+  viaturas:(r.viaturas||[]).join(", "),militares:(r.militares||[]).join(", "),foto:null,fotoNova:false,temFoto:!!r.temFoto,lancadoUid:r.lancadoUid}}
+
+function vForm(F,C,{titulo,aoSalvar,cancelar}){
+  const todos=S.regs.length?S.regs:S.meus;
+  const sugV=achaVtrs(F.texto).filter(v=>!listaTxt(F.viaturas).map(normVtr).includes(v));
+  const sugM=achaMils(F.texto).filter(m=>!listaTxt(F.militares).map(normMil).includes(m));
+  const add=(campo,v)=>{F[campo]=[...listaTxt(F[campo]),v].join(", ");render()};
+  const inp=(campo,attrs={})=>h("input",{...attrs,value:F[campo]||"",oninput:e=>{F[campo]=e.target.value}});
+  const fTexto=h("textarea",{rows:"6",value:F.texto,placeholder:"Copie o texto da alteração como está no livro.",oninput:e=>{F.texto=e.target.value;atualizaSug()}});
+  const boxSug=h("div",{class:"sec"});
+  function atualizaSug(){const v=achaVtrs(F.texto).filter(x=>!listaTxt(F.viaturas).map(normVtr).includes(x)),m=achaMils(F.texto).filter(x=>!listaTxt(F.militares).map(normMil).includes(x));
+    boxSug.replaceChildren(...(v.length||m.length?[h("p",{class:"small muted",style:"margin:0"},"Encontrei no texto (toque para incluir):"),
+      h("div",{class:"chips"},v.map(x=>h("span",{class:"chip btn info",onclick:()=>add("viaturas",x)},"+ VTR "+x)),m.map(x=>h("span",{class:"chip btn info",onclick:()=>add("militares",x)},"+ "+x)))]:[]))}
+  atualizaSug();
+  const fFoto=h("input",{type:"file",accept:"image/*",onchange:async e=>{const f=e.target.files[0];if(!f)return;try{F.foto=await comprimir(f);F.fotoNova=true;toast("Foto pronta para salvar.");render()}catch(_){toast("Não foi possível ler a imagem.",true)}}});
+  return h("form",{class:"panel","data-ed":"1",onsubmit:ev=>{ev.preventDefault();aoSalvar()}},
+    h("h3",{},titulo),
+    dl("dl-cmt",todos.map(r=>r.cmtSos)),dl("dl-item",[...C.itens.map(i=>i.rotulo),...todos.map(r=>r.item)]),dl("dl-vtr",todos.flatMap(r=>r.viaturas||[])),dl("dl-mil",todos.flatMap(r=>r.militares||[])),
+    h("div",{class:"gf"},
+      h("label",{class:"f"},"Parte nº",inp("parte",{inputmode:"numeric",required:true,placeholder:"252"})),
+      h("label",{class:"f"},"Data da parte",inp("data",{type:"date",required:true})),
+      h("label",{class:"f"},"CMT do S.O.S. / oficial de dia",inp("cmtSos",{list:"dl-cmt",placeholder:"1º TEN FULANO"}))),
+    h("div",{class:"gf"},
+      h("label",{class:"f"},"Item",inp("item",{list:"dl-item"})),
+      h("label",{class:"f"},"Letra",inp("letra",{maxlength:"4",style:"max-width:90px"})),
+      h("label",{class:"f"},"Tipo",h("select",{onchange:e=>F.tipo=e.target.value},h("option",{value:""},"—"),C.tipos.map(t=>h("option",{value:t,selected:F.tipo===t},t))))),
+    h("label",{class:"f"},"Texto da alteração",fTexto),boxSug,
+    h("div",{class:"gf"},
+      h("label",{class:"f"},"Viaturas (separe por vírgula)",inp("viaturas",{list:"dl-vtr",placeholder:"ABT-49"})),
+      h("label",{class:"f"},"Militares citados (separe por vírgula)",inp("militares",{placeholder:"3º SGT FULANO, CB BELTRANO"}))),
+    h("label",{class:"f"},"Foto da página (opcional)",fFoto),
+    F.foto?h("img",{class:"foto",src:F.foto,alt:"Foto da página"}):F.temFoto?h("p",{class:"small muted",style:"margin:0"},"Já tem foto salva. Escolha outra para substituir."):null,
+    h("div",{class:"row"},h("button",{class:"primary",type:"submit"},F.id?"Salvar alterações":"Salvar e lançar a próxima"),cancelar?h("button",{type:"button",onclick:cancelar},"Cancelar"):null))}
+
+function dadosForm(F){const t=F.texto.trim();
+  if(!String(F.parte).trim()){toast("Informe o número da parte.",true);return null}
+  if(!F.data){toast("Informe a data da parte.",true);return null}
+  if(!t){toast("Digite o texto da alteração.",true);return null}
+  return{parte:String(F.parte).trim(),data:F.data,ano:+F.data.slice(0,4),cmtSos:normMil(F.cmtSos),item:F.item.trim(),letra:F.letra.trim().toUpperCase(),tipo:F.tipo||"",texto:t,
+    viaturas:[...new Set(listaTxt(F.viaturas).map(normVtr))],militares:[...new Set(listaTxt(F.militares).map(normMil))]}}
+
+async function salvarForm(F,depois){const d=dadosForm(F);if(!d)return;const agora=new Date().toISOString();
+  try{let id=F.id;
+    if(id){await S.db.doc("alt_registros/"+id).update({...d,atualizadoEm:agora,...(F.fotoNova?{temFoto:true}:{})})}
+    else{const ref=S.db.collection("alt_registros").doc();id=ref.id;
+      await ref.set({...d,temFoto:!!F.foto,lancadoUid:S.uid,lancadoNome:militar(S.me),criadoEm:agora,atualizadoEm:agora})}
+    if(F.fotoNova&&F.foto){await S.db.doc("alt_fotos/"+id).set({uid:F.lancadoUid||S.uid,img:F.foto,criadoEm:agora});delete S.fotos[id]}
+    toast(F.id?"Alteração atualizada.":`Alteração ${d.letra?d.letra+") ":""}da parte ${d.parte} salva.`);depois&&depois(id)}
+  catch(e){console.error(e);toast(e&&e.code==="permission-denied"&&F.id&&!isAdmin()?"Esta alteração já foi despachada e não pode mais ser editada.":erroMsg(e),true)}}
+
+/* foto: reduz para caber no Firestore (limite de 1 MB por documento) */
+function comprimir(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+  let q=.75,max=1600,out;for(let i=0;i<6;i++){const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);out=c.toDataURL("image/jpeg",q);if(out.length<700000)break;q-=.1;max=Math.round(max*.8)}res(out)};im.src=fr.result};fr.readAsDataURL(file)})}
+
+/* ---------- aba Lançar ---------- */
+function vLancar(kids,C){if(!S.form)S.form=novoForm();const F=S.form;
+  kids.push(h("div",{class:"row spread"},h("h2",{},"Lançar alteração"),F.id?null:h("button",{class:"ghost",onclick:()=>{S.form=novoForm();render()}},"Nova parte")));
+  kids.push(h("p",{class:"small muted",style:"margin:-8px 0 0"},"Digite cada alteração do livro separadamente. Depois de salvar, a parte, a data e o CMT continuam preenchidos para a próxima letra."));
+  kids.push(vForm(F,C,{titulo:F.id?"Editar alteração":"Nova alteração",aoSalvar:()=>salvarForm(F,()=>{S.form=F.id?novoForm():{...novoForm(F),letra:proxLetra(F.letra)};render()}),
+    cancelar:F.id?()=>{S.form=novoForm();render()}:null}));
+  const fonte=isAdmin()?S.regs.filter(r=>r.lancadoUid===S.uid):S.meus;
+  const desta=fonte.filter(r=>r.parte===String(F.parte).trim()&&F.parte).sort((a,b)=>String(a.letra).localeCompare(b.letra,"pt",{numeric:true}));
+  if(desta.length)kids.push(h("div",{class:"panel"},h("h3",{},`Já lançadas na parte ${F.parte} (${desta.length})`),
+    h("div",{class:"tw"},h("table",{},h("tbody",{},desta.map(r=>h("tr",{},h("td",{class:"mono"},r.letra||"—"),h("td",{},h("div",{class:"trunc"},r.texto)),
+      h("td",{},h("button",{class:"ghost",onclick:()=>{S.form=formDeReg(r);window.scrollTo(0,0);render()}},"Editar")))))))))}
+
+/* ---------- aba Meus lançamentos (lançador) ---------- */
+function vMeus(kids){const L=[...S.meus].sort((a,b)=>(b.data+b.parte).localeCompare(a.data+a.parte)||String(a.letra).localeCompare(b.letra));
+  kids.push(h("h2",{},"Meus lançamentos"));
+  kids.push(h("p",{class:"small muted",style:"margin:-8px 0 0"},"Você pode corrigir uma alteração até ela ser despachada."));
+  if(!L.length){kids.push(h("div",{class:"note"},"Nenhuma alteração lançada ainda."));return}
+  kids.push(h("div",{class:"panel"},h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{},"Data"),h("th",{},"Parte"),h("th",{},"Texto"),h("th",{}))),
+    h("tbody",{},L.map(r=>h("tr",{},h("td",{class:"mono"},ddmmyy(r.data)),h("td",{class:"mono"},`${r.parte}${r.letra?" "+r.letra:""}`),h("td",{},h("div",{class:"trunc"},r.texto)),
+      h("td",{},h("button",{class:"ghost",onclick:()=>{S.form=formDeReg(r);S.tab="lancar";window.scrollTo(0,0);render()}},"Editar")))))))))}
+
+/* ---------- aba Alterações (busca, administradora) ---------- */
+function filtrar(){const f=S.f,q=norm(f.q),mil=norm(f.mil);
+  return S.regs.filter(r=>{
+    if(f.vtr&&!(r.viaturas||[]).includes(f.vtr))return false;
+    if(f.tipo&&r.tipo!==f.tipo)return false;
+    if(f.status&&stOf(r.id)!==f.status)return false;
+    if(f.de&&r.data<f.de)return false;if(f.ate&&r.data>f.ate)return false;
+    if(mil&&!norm((r.militares||[]).join(" ")+" "+r.texto).includes(mil))return false;
+    if(q){const all=norm([r.texto,r.parte,r.cmtSos,r.item,r.tipo,(r.viaturas||[]).join(" "),(r.militares||[]).join(" "),S.desp[r.id]?.despacho||""].join(" "));
+      const qv=normVtr(f.q);if(!q.split(/\s+/).every(w=>all.includes(w))&&!(r.viaturas||[]).includes(qv))return false}
+    return true}).sort((a,b)=>b.data.localeCompare(a.data)||(+b.parte||0)-(+a.parte||0)||String(a.letra).localeCompare(b.letra))}
+
+function vBusca(kids,C){if(S.sel){const r=S.regs.find(x=>x.id===S.sel);if(r){vDetalhe(kids,C,r);return}S.sel=null}
+  if(!S.regsOk){kids.push(h("p",{class:"muted"},"Carregando…"));return}
+  const f=S.f,res=filtrar();
+  const pend=S.regs.filter(r=>stOf(r.id)==="pendente").length;
+  kids.push(h("div",{class:"row spread"},h("h2",{},"Alterações"),h("div",{class:"row",style:"gap:6px"},
+    pend?h("button",{onclick:()=>{S.f={...S.f,status:"pendente"};render()}},`${pend} aguardando despacho`):null,
+    h("button",{onclick:()=>planilha(res)},"Baixar planilha"))));
+  const vtrs={};S.regs.forEach(r=>(r.viaturas||[]).forEach(v=>vtrs[v]=(vtrs[v]||0)+1));
+  const topV=Object.entries(vtrs).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const set=(k,v)=>{S.f={...S.f,[k]:v};render()};
+  const fQ=h("input",{type:"search",value:f.q,placeholder:"Palavra, parte, viatura, militar…",onchange:e=>set("q",e.target.value)});
+  kids.push(h("div",{class:"panel"},
+    h("div",{class:"gf"},h("label",{class:"f"},"Buscar",fQ),
+      h("label",{class:"f"},"Viatura",h("select",{onchange:e=>set("vtr",e.target.value)},h("option",{value:""},"Todas"),topV.map(([v,n])=>h("option",{value:v,selected:f.vtr===v},`${v} (${n})`)))),
+      h("label",{class:"f"},"Militar",h("input",{value:f.mil,placeholder:"FULANO",onchange:e=>set("mil",e.target.value)})),
+      h("label",{class:"f"},"Tipo",h("select",{onchange:e=>set("tipo",e.target.value)},h("option",{value:""},"Todos"),C.tipos.map(t=>h("option",{value:t,selected:f.tipo===t},t)))),
+      h("label",{class:"f"},"Situação",h("select",{onchange:e=>set("status",e.target.value)},h("option",{value:""},"Todas"),Object.entries(STATUS).map(([k,[l]])=>h("option",{value:k,selected:f.status===k},l)))),
+      h("label",{class:"f"},"De",h("input",{type:"date",value:f.de,onchange:e=>set("de",e.target.value)})),
+      h("label",{class:"f"},"Até",h("input",{type:"date",value:f.ate,onchange:e=>set("ate",e.target.value)}))),
+    topV.length?h("div",{class:"chips"},topV.slice(0,14).map(([v,n])=>h("span",{class:"chip btn"+(f.vtr===v?" sel":""),onclick:()=>set("vtr",f.vtr===v?"":v)},`${v} · ${n}`))):null,
+    Object.values(f).some(Boolean)?h("div",{},h("button",{class:"ghost",onclick:()=>{S.f={q:"",vtr:"",mil:"",tipo:"",status:"",de:"",ate:""};render()}},"Limpar filtros")):null));
+  kids.push(h("p",{class:"small muted",style:"margin:-8px 0 0"},`${res.length} de ${S.regs.length} alteração(ões).`));
+  if(!res.length){kids.push(h("div",{class:"note"},S.regs.length?"Nenhuma alteração com esses filtros.":"Ainda não há alterações lançadas. Use a aba Lançar ou crie acessos para os voluntários do ADM."));return}
+  const nDocs=id=>S.docs.filter(d=>d.regId===id);
+  kids.push(h("div",{class:"panel"},h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{},"Data"),h("th",{},"Parte"),h("th",{},"Alteração"),h("th",{},"Viaturas"),h("th",{},"Situação"))),
+    h("tbody",{},res.map(r=>h("tr",{class:"click",onclick:()=>{S.sel=r.id;S.docEd=null;S.edReg=null;S.confirm=null;window.scrollTo(0,0);render()}},
+      h("td",{class:"mono"},ddmmyy(r.data)),h("td",{class:"mono"},`${r.parte}${r.letra?" "+r.letra:""}`),
+      h("td",{},h("div",{class:"trunc"},r.texto),r.tipo?h("span",{class:"small muted"},r.tipo):null),
+      h("td",{},h("div",{class:"chips"},(r.viaturas||[]).map(v=>h("span",{class:"tag"},v)))),
+      h("td",{},h("div",{class:"chips"},chipSt(stOf(r.id)),nDocs(r.id).map(d=>h("span",{class:"chip"},(d.tipo==="ca"?"CA ":"MEMO ")+docNum(d))))))))))))}
+
+function vDetalhe(kids,C,r){const D=S.desp[r.id]||{},docs=S.docs.filter(d=>d.regId===r.id).sort((a,b)=>a.criadoEm.localeCompare(b.criadoEm));
+  kids.push(h("div",{class:"row spread"},h("div",{class:"row"},h("button",{class:"ghost",onclick:()=>{S.sel=null;S.docEd=null;S.edReg=null;render()}},"◀ Voltar"),
+    h("h2",{},`Parte ${r.parte}${r.letra?" · "+r.letra+")":""}`)),chipSt(stOf(r.id))));
+  if(S.docEd){vDocEditor(kids,C,r);return}
+  if(S.edReg){kids.push(vForm(S.edReg,C,{titulo:"Editar lançamento",aoSalvar:()=>salvarForm(S.edReg,()=>{S.edReg=null;render()}),cancelar:()=>{S.edReg=null;render()}}));return}
+  kids.push(h("div",{class:"panel"},
+    h("dl",{class:"kv"},h("dt",{},"Data da parte"),h("dd",{},ddmmyy(r.data)),h("dt",{},"CMT do S.O.S."),h("dd",{},r.cmtSos||"—"),h("dt",{},"Item"),h("dd",{},r.item||"—"),
+      h("dt",{},"Tipo"),h("dd",{},r.tipo||"—"),h("dt",{},"Viaturas"),h("dd",{},h("div",{class:"chips"},(r.viaturas||[]).length?r.viaturas.map(v=>h("span",{class:"tag btn",style:"cursor:pointer",onclick:()=>{S.sel=null;S.f={...S.f,vtr:v};render()}},v)):"—")),
+      h("dt",{},"Militares"),h("dd",{},(r.militares||[]).join(", ")||"—"),h("dt",{},"Lançado por"),h("dd",{},`${r.lancadoNome||"—"} em ${dataHora(r.criadoEm)}`)),
+    h("p",{class:"quote"},`${r.letra?r.letra+") ":""}“${r.texto}”`),
+    r.temFoto?vFoto(r.id):null,
+    h("div",{class:"row",style:"gap:6px"},h("button",{onclick:()=>{S.edReg=formDeReg(r);render()}},"Editar lançamento"),
+      confirmar("apagar"+r.id,"Apagar esta alteração, o despacho e o registro dos documentos? Não dá para desfazer.","Apagar",()=>apagarReg(r))||pedirConf("apagar"+r.id,"Apagar","ghost danger"))));
+  /* despacho */
+  const dk=r.id+"|"+(D.atualizadoEm||"");if(!S.despDraft||S.despDraft.key!==dk)S.despDraft={key:dk,despacho:D.despacho||"",status:D.status||"pendente",providencias:D.providencias||""};const X=S.despDraft;
+  kids.push(h("div",{class:"panel hl","data-ed":"1"},h("h3",{},"Despacho"),
+    h("label",{class:"f"},"Despacho",h("textarea",{rows:"3",value:X.despacho,placeholder:"Ex.: Ao Ch da SAT para providências. Notificar o militar.",oninput:e=>X.despacho=e.target.value})),
+    h("div",{class:"gf"},h("label",{class:"f"},"Situação",h("select",{onchange:e=>X.status=e.target.value},Object.entries(STATUS).map(([k,[l]])=>h("option",{value:k,selected:X.status===k},l))))),
+    h("label",{class:"f"},"Providências e acompanhamento",h("textarea",{rows:"3",value:X.providencias,placeholder:"O que foi feito, por quem, quando.",oninput:e=>X.providencias=e.target.value})),
+    h("div",{class:"row"},h("button",{class:"primary",onclick:()=>W(()=>S.db.doc("alt_despachos/"+r.id).set({despacho:X.despacho.trim(),status:X.status,providencias:X.providencias.trim(),atualizadoEm:new Date().toISOString(),por:militar(S.me)}),"Despacho salvo.")},"Salvar despacho"),
+      D.atualizadoEm?h("span",{class:"small muted"},`Atualizado em ${dataHora(D.atualizadoEm)}`):null)));
+  /* documentos */
+  kids.push(h("div",{class:"panel"},h("div",{class:"row spread"},h("h3",{},"Documentos"),h("div",{class:"row",style:"gap:6px"},
+      h("button",{class:"primary",onclick:()=>{S.docEd=novoDoc("ca",r,C);render()}},"Cópia autêntica"),h("button",{class:"primary",onclick:()=>{S.docEd=novoDoc("memo",r,C);render()}},"Memorando"))),
+    docs.length?h("div",{class:"tw"},h("table",{},h("tbody",{},docs.map(d=>linhaDoc(d,false))))):h("p",{class:"muted",style:"margin:0"},"Nenhum documento emitido para esta alteração.")))}
+
+function vFoto(id){const box=h("div",{});const v=S.fotos[id];
+  if(v)box.append(h("a",{href:v,target:"_blank"},h("img",{class:"foto",src:v,alt:"Foto da página do livro"})));
+  else box.append(h("button",{onclick:async()=>{try{const sn=await S.db.doc("alt_fotos/"+id).get();S.fotos[id]=sn.exists?sn.data().img:"";render()}catch(e){toast("Não foi possível abrir a foto.",true)}}},"Ver foto da página"));
+  return box}
+
+function apagarReg(r){W(async()=>{const b=S.db.batch();b.delete(S.db.doc("alt_registros/"+r.id));b.delete(S.db.doc("alt_despachos/"+r.id));b.delete(S.db.doc("alt_fotos/"+r.id));await b.commit();S.sel=null},"Alteração apagada.")}
+
+/* ---------- documentos: cópia autêntica e memorando ---------- */
+const sigDa=C=>`${C.sigPosto||""} ${nomeProprio(C.sigNome)}`.trim();
+const sigNomeUp=C=>String(C.sigNome||"").toUpperCase();
+function novoDoc(tipo,r,C){const it=C.itens.find(i=>i.rotulo===r.item);
+  const base={tipo,regId:r.id,data:hoje(),parte:r.parte,dataParte:r.data};
+  if(tipo==="ca")return{...base,para:"",cmtSos:r.cmtSos||"",
+    itemLinha:`ITEM ${r.item||""}${it&&it.abertura?": "+it.abertura:""}`.trim(),
+    texto:`${r.letra?r.letra+") ":""}“${r.texto}”`,
+    eu:`Eu, ${sigDa(C)}${C.sigFuncao?", "+C.sigFuncao[0].toLowerCase()+C.sigFuncao.slice(1):""}, mandei digitar e conferir.`};
+  const prazo=+C.memoPrazo||48;
+  return{...base,para:(r.militares||[])[0]||"",recibo:(r.militares||[])[0]||"",assunto:C.memoAssunto||"JUSTIFICATIVA",prazoHoras:prazo,justificativa:true,
+    corpo:(C.memoModelo||DEF.memoModelo).replace("{prazo}",`${pad(prazo)} (${extenso(prazo)})`).replace("{livro}",C.livroMemo||DEF.livroMemo).replace("{parte}",r.parte).replace("{dia}",diaMes(r.data))}}
+
+function vDocEditor(kids,C,r){const X=S.docEd,ca=X.tipo==="ca",ano=+X.data.slice(0,4)||new Date().getFullYear(),prox=(+(S.cont[`${X.tipo}-${ano}`])||0)+1;
+  const inp=(k,a={})=>h("input",{...a,value:X[k]??"",oninput:e=>X[k]=e.target.value});
+  const ta=(k,rows)=>h("textarea",{rows:String(rows),value:X[k]||"",oninput:e=>X[k]=e.target.value});
+  const falta=!C.sigNome?h("div",{class:"note warn"},"Preencha seu nome, posto e função em Configurações para sair na assinatura."):null;
+  const destinos=[...(C.destinatarios||[]),...S.docs.filter(d=>d.tipo===X.tipo).map(d=>d.para)];
+  kids.push(h("div",{class:"panel hl","data-ed":"1"},h("h3",{},ca?`Nova cópia autêntica · nº ${pad(prox)}/${ano}`:`Novo memorando · nº ${pad3(prox)}/${ano}`),falta,
+    dl("dl-para",destinos),
+    h("div",{class:"gf"},h("label",{class:"f"},"Data do documento",inp("data",{type:"date"})),h("label",{class:"f"},"Ao (destinatário)",inp("para",{list:"dl-para",placeholder:ca?"CEL QOBM … - Comandante Operacional do CBMPA":"SD QPBM … (nome completo)"}))),
+    ca?[h("div",{class:"gf"},h("label",{class:"f"},"CMT do S.O.S.",inp("cmtSos")),h("label",{class:"f"},"Linha do item",inp("itemLinha"))),
+        h("label",{class:"f"},"Texto transcrito",ta("texto",6)),h("label",{class:"f"},"Fecho",ta("eu",2))]
+      :[h("div",{class:"gf"},h("label",{class:"f"},"Assunto",inp("assunto")),h("label",{class:"f"},"Recibo: nome no campo de assinatura",inp("recibo",{placeholder:"SD QPBM FULANO"})),
+          h("label",{class:"f"},"Prazo para resposta (horas)",h("input",{type:"number",min:"1",value:X.prazoHoras,oninput:e=>{const o=X.prazoHoras,n=+e.target.value||0;X.prazoHoras=n;
+            X.corpo=X.corpo.replace(`${pad(o)} (${extenso(o)})`,`${pad(n)} (${extenso(n)})`)}}))),
+        h("label",{class:"f"},"Texto",ta("corpo",6)),
+        h("label",{class:"row small"},h("input",{type:"checkbox",checked:X.justificativa,onchange:e=>X.justificativa=e.target.checked}),"Incluir folha de justificativa para o militar responder")],
+    h("p",{class:"small muted",style:"margin:0"},"Ao emitir, o número é reservado e o documento fica registrado. Você pode baixar o PDF de novo depois, sem gastar outro número."),
+    h("div",{class:"row"},h("button",{type:"button",onclick:()=>baixarDoc({...X,numero:prox,ano},true)},"Pré-visualizar"),
+      h("button",{class:"primary",onclick:()=>emitir(X)},"Emitir e baixar PDF"),h("button",{onclick:()=>{S.docEd=null;render()}},"Cancelar"))))}
+
+async function emitir(X){if(!X.para.trim()){toast("Informe o destinatário.",true);return}
+  if(X.tipo==="memo"&&/\[descreva o fato\]/.test(X.corpo)){toast("Complete o texto do memorando: troque [descreva o fato].",true);return}
+  const ano=+X.data.slice(0,4),chave=`${X.tipo}-${ano}`,cref=S.db.doc("alt_config/contadores");let doc;
+  try{await S.db.runTransaction(async t=>{const sn=await t.get(cref),n=((sn.exists?+sn.data()[chave]:0)||0)+1;
+      doc={...X,para:X.para.trim(),numero:n,ano,criadoEm:new Date().toISOString(),por:militar(S.me)};
+      if(doc.tipo==="memo")doc.prazoAte=addH(doc.data,+doc.prazoHoras||48);
+      t.set(cref,{[chave]:n},{merge:true});t.set(S.db.doc(`alt_documentos/${chave}-${pad3(n)}`),doc)});
+    S.docEd=null;const D=S.desp[X.regId];
+    if(!D||D.status==="pendente")await S.db.doc("alt_despachos/"+X.regId).set({status:"providencia",atualizadoEm:new Date().toISOString(),por:militar(S.me)},{merge:true});
+    render();toast(`${X.tipo==="ca"?"Cópia autêntica":"Memorando"} nº ${docNum(doc)} emitido.`);baixarDoc(doc)}
+  catch(e){console.error(e);toast(erroMsg(e),true)}}
+
+/* ---------- aba Documentos ---------- */
+const memosVencidos=()=>S.docs.filter(d=>d.tipo==="memo"&&!d.respostaEm&&d.prazoAte&&d.prazoAte<hoje());
+function linhaDoc(d,comReg){const reg=S.regs.find(r=>r.id===d.regId);
+  const sit=d.tipo==="memo"?(d.respostaEm?h("span",{class:"chip ok"},`Respondido ${ddmmyy(d.respostaEm)}`):d.prazoAte<hoje()?h("span",{class:"chip red"},`Prazo vencido ${ddmmyy(d.prazoAte)}`):h("span",{class:"chip warn"},`Prazo ${ddmmyy(d.prazoAte)}`)):null;
+  const k="resp"+d.id;
+  return h("tr",{},h("td",{},h("b",{},d.tipo==="ca"?"Cópia autêntica":"Memorando")," ",h("span",{class:"mono"},docNum(d))),h("td",{class:"mono"},ddmmyy(d.data)),
+    h("td",{class:"small"},d.para),comReg?h("td",{class:"mono small"},`Parte ${d.parte}`):null,h("td",{},sit),
+    h("td",{},h("div",{class:"row",style:"gap:4px"},h("button",{class:"ghost",onclick:()=>baixarDoc(d)},"PDF"),
+      d.tipo==="memo"&&!d.respostaEm?(S.confirm===k?h("span",{class:"row",style:"gap:4px"},h("input",{type:"date",id:"rd"+d.id,value:hoje(),style:"width:auto"}),
+          h("button",{class:"primary",onclick:()=>{const v=document.getElementById("rd"+d.id).value;S.confirm=null;W(()=>S.db.doc("alt_documentos/"+d.id).update({respostaEm:v}),"Resposta registrada.")}},"OK"),h("button",{onclick:()=>{S.confirm=null;render()}},"✕"))
+        :h("button",{class:"ghost",onclick:()=>{S.confirm=k;render()}},"Registrar resposta")):null,
+      comReg&&reg?h("button",{class:"ghost",onclick:()=>{S.tab="busca";S.sel=reg.id;render()}},"Ver alteração"):null)))}
+function vDocs(kids){const L=[...S.docs].sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));const venc=memosVencidos();
+  kids.push(h("h2",{},"Documentos emitidos"));
+  if(venc.length)kids.push(h("div",{class:"note warn"},`${venc.length} memorando(s) com prazo vencido e sem resposta registrada.`));
+  if(!L.length){kids.push(h("div",{class:"note"},"Nenhum documento emitido. Abra uma alteração na aba Alterações para emitir cópia autêntica ou memorando."));return}
+  kids.push(h("div",{class:"panel"},h("div",{class:"tw"},h("table",{},h("tbody",{},L.map(d=>linhaDoc(d,true)))))))}
+
+/* ---------- PDF ---------- */
+let jspP=null;function loadPDF(){return jspP||(jspP=new Promise((res,rej)=>{if(window.jspdf)return res(window.jspdf.jsPDF);const sc=document.createElement("script");sc.src=window.__JSPDF__||"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+  sc.onload=()=>window.jspdf?res(window.jspdf.jsPDF):rej();sc.onerror=()=>{jspP=null;rej()};document.head.append(sc)}))}
+let logoP=null;function loadLogos(){return logoP||(logoP=Promise.all(["../img/cbmpa.png","../img/3gbm.png"].map(u=>fetch(u).then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>res({d:fr.result,w:im.width,h:im.height});im.onerror=()=>res(null);im.src=fr.result};fr.readAsDataURL(b)})).catch(()=>null))))}
+const PW=595.28,PH=841.89,PM=36,PTW=PW-2*PM;
+function cabPDF(doc,logos,C,y0){let x=PM+4;const hh=40;
+  for(const l of logos.slice(0,1)){if(!l)continue;try{const w=hh*l.w/l.h;doc.addImage(l.d,"PNG",x,y0,w,hh);x+=w+6}catch(_){}}
+  const L=(C.cabecalho||[]).map(pdfTxt),cx=(x+PW-PM)/2;doc.setTextColor(0);doc.setFont("helvetica","bold");doc.setFontSize(9.5);
+  L.forEach((t,i)=>doc.text(t,cx,y0+13+i*11.5,{align:"center"}));return y0+Math.max(hh,13+L.length*11.5)+16}
+/* escreve "Rótulo: valor" com o rótulo em negrito, quebrando linhas; devolve a altura */
+function rotulado(doc,lab,val,x,y,w,lh,draw,fs=10,estilo="normal"){doc.setFontSize(fs);doc.setFont("times","bold");const lw=lab?doc.getTextWidth(lab+" "):0;doc.setFont("times",estilo);
+  const words=pdfTxt(val).split(/\s+/).filter(Boolean);let first="";while(words.length&&doc.getTextWidth((first?first+" ":"")+words[0])<=w-lw)first+=(first?" ":"")+words.shift();
+  const rest=words.length?doc.splitTextToSize(words.join(" "),w):[];
+  if(draw){if(lab){doc.setFont("times","bold");doc.text(lab,x,y)}doc.setFont("times",estilo);doc.text(first,x+lw,y);rest.forEach((t,i)=>doc.text(t,x,y+lh*(i+1)))}
+  return lh*(1+rest.length)}
+function salvarPDF(doc,nome){const u=URL.createObjectURL(doc.output("blob")),a=document.createElement("a");a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+
+async function baixarDoc(d,previa){let jsPDF;try{jsPDF=await loadPDF()}catch(_){toast("Não foi possível carregar o gerador de PDF. Verifique a conexão.",true);return}
+  const C=cfg(),logos=await loadLogos(),doc=new jsPDF({unit:"pt",format:"a4"});
+  if(d.tipo==="ca")pdfCA(doc,logos,C,d);else pdfMemo(doc,logos,C,d);
+  if(previa&&doc.GState){const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);doc.saveGraphicsState();doc.setGState(new doc.GState({opacity:.12}));doc.setTextColor(255,0,0);doc.setFont("helvetica","bold");doc.setFontSize(70);doc.text("PRÉVIA",PW/2-130,PH/2+60,{angle:35});doc.restoreGraphicsState()}}
+  const nome=(d.tipo==="ca"?`COPIA AUTENTICA ${pad(d.numero)}-${d.ano}`:`MEMORANDO ${pad3(d.numero)}-${d.ano}`)+` PARTE ${d.parte}`+(previa?" - PREVIA":"")+".pdf";
+  salvarPDF(doc,nome);toast(previa?"Prévia gerada.":"PDF gerado.")}
+
+function pdfCA(doc,logos,C,d){let y=cabPDF(doc,logos,C,28)+4;const xm=PM+PTW*.56,lw=xm-PM-12,rw=PW-PM-xm-12,lh=12.5;
+  doc.setDrawColor(90);doc.setLineWidth(.6);
+  /* linha 1 */
+  doc.setFont("times","normal");doc.setFontSize(10.5);doc.text(`CÓPIA AUTÊNTICA Nº ${pad(d.numero)}/${d.ano}`,PM+8,y+13);doc.text(`${pdfTxt(C.cidade)}, ${dataLonga(d.data)}`,xm+6,y+13);
+  doc.rect(PM,y,PTW,19);doc.line(xm,y,xm,y+19);y+=19;
+  /* linha 2 */
+  const esq=[`${pdfTxt(C.livro||DEF.livro)} - PARTE Nº ${d.parte}`,`CMT do S.O.S./: ${pdfTxt(d.cmtSos)}`,`DATA: ${ddmmyy(d.dataParte)}`];
+  doc.setFont("times","bold");doc.setFontSize(9.5);const itemL=doc.splitTextToSize(pdfTxt(d.itemLinha),lw);
+  const hE=(esq.length+itemL.length)*11.5+10;
+  const hR=rotulado(doc,"Da:",sigDa(C),xm+6,0,rw,lh,false)+8+rotulado(doc,"Ao:",d.para,xm+6,0,rw,lh,false)+10;const h2=Math.max(hE,hR);
+  doc.setFont("times","bold");doc.setFontSize(9.5);[...esq,...itemL].forEach((t,i)=>doc.text(t,PM+8,y+13+i*11.5));
+  let yr=y+13;yr+=rotulado(doc,"Da:",sigDa(C),xm+6,yr,rw,lh,true)+8;rotulado(doc,"Ao:",d.para,xm+6,yr,rw,lh,true);
+  doc.rect(PM,y,PTW,h2);doc.line(xm,y,xm,y+h2);y+=h2;
+  /* corpo (pode passar de página) */
+  let seg=y;y+=18;const fecha=()=>{doc.rect(PM,seg,PTW,y-seg)};
+  const nova=need=>{if(y+need>PH-40){y+=4;fecha();doc.addPage();y=40;seg=y;y+=14}};
+  doc.setFont("times","italic");doc.setFontSize(10.5);doc.splitTextToSize(pdfTxt(d.texto),PTW-20).forEach(t=>{nova(14);doc.text(t,PM+10,y);y+=14});
+  y+=12;doc.setFont("times","normal");doc.setFontSize(11);doc.splitTextToSize(pdfTxt(d.eu),PTW-20).forEach(t=>{nova(15);doc.text(t,PM+10,y);y+=15});
+  nova(70);y+=34;doc.setFont("times","bold");doc.setFontSize(10.5);
+  doc.text(pdfTxt(`${sigNomeUp(C)}${C.sigPosto?" - "+C.sigPosto.toUpperCase():""}`),PW/2,y,{align:"center"});y+=15;
+  if(C.sigFuncao){doc.text(pdfTxt(C.sigFuncao.toUpperCase()),PW/2,y,{align:"center"});y+=15}
+  y+=4;fecha();
+  /* rodapé */
+  const rod=(C.rodape||[]).map(pdfTxt);if(rod.length){const hr=Math.max(56,rod.length*13+20);if(y+hr>PH-30){doc.addPage();y=40}
+    const l=logos[1];if(l){try{doc.addImage(l.d,"PNG",PM+10,y+6,(hr-12)*l.w/l.h,hr-12)}catch(_){}}
+    doc.setFont("times","normal");doc.setFontSize(9.5);rod.forEach((t,i)=>doc.text(t,PW/2,y+hr/2-((rod.length-1)*13)/2+3+i*13,{align:"center"}));doc.rect(PM,y,PTW,hr)}}
+
+/* uma via do memorando; devolve a altura */
+function viaMemo(doc,C,d,y,draw){const xm=PM+PTW*.56,lw=xm-PM-12,rw=PW-PM-xm-12,lh=12.5;let h=0;
+  if(draw){doc.setDrawColor(90);doc.setLineWidth(.6);doc.setFont("times","italic");doc.setFontSize(10.5);doc.text(`MEMORANDO Nº ${pad3(d.numero)}/${d.ano}`,PM+8,y+13);doc.text(`${pdfTxt(C.cidade)}, ${dataLonga(d.data)}`,xm+6,y+13);
+    doc.rect(PM,y,PTW,19);doc.line(xm,y,xm,y+19)}
+  h+=19;const y2=y+h;
+  const de=`${sigNomeUp(C)}${C.sigPosto?" - "+C.sigPosto.toUpperCase():""}${C.sigFuncao?" "+C.sigFuncao.toUpperCase():""}`;
+  let yl=y2+16;yl+=rotulado(doc,"Da:",de,PM+8,yl,lw,lh,draw)+12;yl+=rotulado(doc,"Ao:",String(d.para||"").toUpperCase(),PM+8,yl,lw,lh,draw);const hl=yl-y2;
+  let hr=16;if(draw){rotulado(doc,"Assunto:",d.assunto.toUpperCase(),xm+6,y2+hr,rw,lh,true,10,"bold")}hr+=28;
+  if(draw){const cx=xm+(PW-PM-xm)/2;doc.setLineWidth(.4);doc.line(cx-75,y2+hr,cx+75,y2+hr);doc.setFont("times","bold");doc.setFontSize(10);doc.text(pdfTxt(d.recibo||"").toUpperCase(),cx,y2+hr+12,{align:"center"});
+    doc.setFont("times","normal");doc.text("Data:_____/_____/_________",xm+6,y2+hr+32)}hr+=40;
+  const h2=Math.max(hl+4,hr);if(draw){doc.setLineWidth(.6);doc.rect(PM,y2,PTW,h2);doc.line(xm,y2,xm,y2+h2)}h+=h2;
+  const y3=y+h;doc.setFont("times","italic");doc.setFontSize(10.5);const tw=PTW-28,par=pdfTxt(d.corpo).split(/\n+/).filter(s=>s.trim());let yy=y3+22;
+  par.forEach(p=>{const t="        "+p.trim(),n=doc.splitTextToSize(t,tw).length;if(draw)doc.text(t,PM+14,yy,{maxWidth:tw,align:"justify",lineHeightFactor:1.45});yy+=n*10.5*1.45+6});
+  yy+=10;if(draw){doc.setFont("times","normal");doc.text("Atenciosamente,",PM+14,yy)}yy+=34;
+  if(draw){doc.setFont("times","bold");doc.text(pdfTxt(sigNomeUp(C)),PW/2,yy,{align:"center"});if(C.sigFuncao)doc.text(pdfTxt(C.sigFuncao.toUpperCase()),PW/2,yy+15,{align:"center"})}
+  yy+=C.sigFuncao?26:12;if(draw){doc.setLineWidth(.6);doc.rect(PM,y3,PTW,yy-y3)}h+=yy-y3;return h}
+
+function pdfMemo(doc,logos,C,d){let y=cabPDF(doc,logos,C,28)+4;const hv=viaMemo(doc,C,d,0,false);
+  viaMemo(doc,C,d,y,true);y+=hv;
+  if(y+22+hv<=PH-20){y+=11;doc.setLineDashPattern([4,3],0);doc.setDrawColor(150);doc.line(PM-10,y,PW-PM+10,y);doc.setLineDashPattern([],0);y+=11;viaMemo(doc,C,d,y,true)}
+  else{doc.addPage();y=cabPDF(doc,logos,C,28)+4;viaMemo(doc,C,d,y,true)}
+  if(d.justificativa){doc.addPage();y=cabPDF(doc,logos,C,28)+20;doc.setFont("times","bolditalic");doc.setFontSize(13);doc.text(pdfTxt(cap(String(d.assunto||"Justificativa").toLowerCase())),PW/2,y,{align:"center"});
+    y+=36;doc.setDrawColor(120);doc.setLineWidth(.5);for(let i=0;i<12;i++){y+=26;doc.line(PM,y,PW-PM,y)}}}
+
+/* ---------- planilha ---------- */
+let xlsP=null;function loadXLS(){return xlsP||(xlsP=new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const sc=document.createElement("script");sc.src=window.__XLSX__||"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=()=>res(window.XLSX);sc.onerror=()=>{xlsP=null;rej()};document.head.append(sc)}))}
+async function planilha(regs){let X;try{X=await loadXLS()}catch(_){toast("Não foi possível carregar o gerador de planilha.",true);return}
+  const rows=regs.map(r=>{const D=S.desp[r.id]||{},docs=S.docs.filter(d=>d.regId===r.id);
+    return{"Data":ddmmyy(r.data),"Parte":r.parte,"Letra":r.letra,"Item":r.item,"CMT do S.O.S.":r.cmtSos,"Tipo":r.tipo,"Viaturas":(r.viaturas||[]).join(", "),"Militares":(r.militares||[]).join(", "),
+      "Texto":r.texto,"Situação":STATUS[stOf(r.id)]?.[0]||"","Despacho":D.despacho||"","Providências":D.providencias||"",
+      "Documentos":docs.map(d=>(d.tipo==="ca"?"CA ":"Memo ")+docNum(d)).join(", "),"Lançado por":r.lancadoNome||""}});
+  const ws=X.utils.json_to_sheet(rows),wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"Alterações");X.writeFile(wb,`ALTERACOES ${hoje()}.xlsx`)}
+
+/* ---------- perfil ---------- */
+function vPerfil(kids){const f1=h("input",{type:"password",autocomplete:"new-password"}),f2=h("input",{type:"password",autocomplete:"new-password"});
+  kids.push(h("div",{class:"panel"},h("h3",{},"Meus dados"),h("div",{class:"tw"},h("table",{},h("tbody",{},[["Posto/graduação",S.me.posto||"—"],["Nome de guerra",S.me.nome||"—"],["E-mail",S.email],["Perfil",PAPEIS[S.me.papel]||S.me.papel]].map(([k,v])=>h("tr",{},h("td",{class:"muted"},k),h("td",{},v))))))));
+  kids.push(h("form",{class:"panel",onsubmit:ev=>{ev.preventDefault();trocarSenha(f1.value,f2.value)}},h("h3",{},"Alterar minha senha"),
+    h("div",{class:"gf"},h("label",{class:"f"},"Nova senha",f1),h("label",{class:"f"},"Repita a nova senha",f2),h("div",{},h("button",{class:"primary",type:"submit"},"Alterar senha")))))}
+async function trocarSenha(a,b){if(a.length<8){toast("A senha precisa de pelo menos 8 caracteres.",true);return}if(a!==b){toast("As senhas não conferem.",true);return}
+  try{await firebase.auth().currentUser.updatePassword(a);if(S.me?.trocarSenha)await S.db.doc("alt_usuarios/"+S.uid).update({trocarSenha:false});toast("Senha alterada.")}
+  catch(e){toast(e&&e.code==="auth/requires-recent-login"?"Por segurança, saia e entre de novo antes de trocar a senha.":"Não foi possível alterar a senha.",true)}}
+
+/* ---------- acessos (admin) ---------- */
+function vPessoas(kids,C){
+  if(S.pedidos.length)kids.push(h("div",{class:"panel hl"},h("h3",{},"Pedidos de acesso"),h("div",{class:"tw"},h("table",{},h("tbody",{},S.pedidos.map(p=>
+    h("tr",{},h("td",{class:"name"},militar(p)),h("td",{class:"small"},p.email),
+      h("td",{},h("div",{class:"row",style:"gap:4px"},h("button",{class:"primary",onclick:()=>W(async()=>{const b=S.db.batch();b.set(S.db.doc("alt_usuarios/"+p.id),{email:p.email,posto:p.posto,nome:p.nome,papel:"lancador",ativo:true,trocarSenha:false,criadoEm:new Date().toISOString()});b.delete(S.db.doc("alt_pedidos/"+p.id));await b.commit()},"Acesso liberado.")},"Liberar"),
+        h("button",{class:"ghost danger",onclick:()=>W(()=>S.db.doc("alt_pedidos/"+p.id).delete(),"Pedido recusado.")},"Recusar"))))))))));
+  const novos=Object.values(S.novos);
+  if(novos.length)kids.push(h("div",{class:"panel hl"},h("h3",{},"Acessos criados agora"),
+    h("p",{class:"small muted",style:"margin:0"},"Envie a mensagem a cada militar. A senha provisória aparece só nesta tela; no primeiro acesso é obrigatório trocar."),
+    h("div",{class:"tw"},h("table",{},h("tbody",{},novos.map(n=>{const msg=`${n.label}, seu acesso para lançar as alterações do livro do oficial${C.unidade?" do "+C.unidade:""}:\n${SITE()}\nE-mail: ${n.email}\nSenha provisória: ${n.senha}\nNo primeiro acesso, troque a senha.`;
+      return h("tr",{},h("td",{class:"name"},n.label),h("td",{class:"small"},n.email),h("td",{class:"mono"},n.senha),h("td",{},h("button",{onclick:()=>copiarTexto(msg,"Mensagem copiada.")},"Copiar mensagem")))}))))));
+  const fP=h("select",{},GRADS.map(g=>h("option",{value:g,selected:g==="3º SGT"},g))),fN=h("input",{placeholder:"Nome de guerra"}),fE=h("input",{type:"email",placeholder:"email@exemplo.com",autocomplete:"off"});
+  kids.push(h("form",{class:"panel",onsubmit:async ev=>{ev.preventDefault();const email=fE.value.trim().toLowerCase(),nome=fN.value.trim().toUpperCase();
+      if(!nome){toast("Informe o nome de guerra.",true);return}
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast("Informe um e-mail válido.",true);return}
+      const senha=senhaProvisoria();toast("Criando acesso…");
+      try{const uid=await criarConta(email,senha);
+        await S.db.doc("alt_usuarios/"+uid).set({email,posto:fP.value,nome,papel:"lancador",ativo:true,trocarSenha:true,criadoEm:new Date().toISOString()});
+        S.novos[uid]={email,senha,label:`${fP.value} ${nome}`};fE.value="";fN.value="";toast("Acesso criado. Envie a mensagem ao militar.");render()}
+      catch(e){console.error(e);toast(e&&e.code==="auth/email-already-in-use"?"Este e-mail já tem conta em outro app do 3º GBM. Peça ao militar para entrar aqui com essa conta e clicar em Pedir acesso.":"Não foi possível criar o acesso.",true)}}},
+    h("h3",{},"Criar acesso para voluntário do ADM"),
+    h("p",{class:"small muted",style:"margin:0"},"O voluntário só lança e corrige as próprias alterações até o despacho. Ele não vê despachos, documentos nem as alterações lançadas por outros."),
+    h("div",{class:"gf"},h("label",{class:"f"},"Posto/graduação",fP),h("label",{class:"f"},"Nome de guerra",fN),h("label",{class:"f"},"E-mail",fE),h("div",{},h("button",{class:"primary",type:"submit"},"Criar acesso")))));
+  const lista=[...S.usuarios].sort((a,b)=>GRADS.indexOf(a.posto)-GRADS.indexOf(b.posto)||String(a.nome).localeCompare(b.nome));
+  kids.push(h("div",{class:"panel"},h("h3",{},`Com acesso (${lista.length})`),h("div",{class:"tw"},h("table",{},h("tbody",{},lista.map(u=>{const inat=u.ativo===false;
+    return h("tr",{},h("td",{class:"name"},militar(u)),h("td",{class:"small"},u.email),
+      h("td",{},h("span",{class:"chip"+(inat?"":u.trocarSenha?" warn":" ok")},inat?"Desativado":u.trocarSenha?"Aguardando 1º acesso":PAPEIS[u.papel]||u.papel)),
+      h("td",{},h("div",{class:"row",style:"gap:4px"},h("button",{class:"ghost",onclick:()=>W(()=>firebase.auth().sendPasswordResetEmail(u.email),"E-mail de redefinição de senha enviado.")},"Redefinir senha"),
+        u.uid!==S.uid?h("button",{class:"ghost"+(inat?"":" danger"),onclick:()=>W(()=>S.db.doc("alt_usuarios/"+u.uid).update({ativo:inat}),inat?"Acesso reativado.":"Acesso desativado.")},inat?"Reativar":"Desativar"):null)))}))))))}
+async function criarConta(email,senha){const sec=firebase.apps.find(a=>a.name==="sec")||firebase.initializeApp(FIREBASE_CONFIG,"sec");
+  if(window.__EMU__&&!sec.__emu){sec.auth().useEmulator(window.__EMU__.auth);sec.__emu=1}
+  const cr=await sec.auth().createUserWithEmailAndPassword(email,senha);const uid=cr.user.uid;await sec.auth().signOut();return uid}
+
+/* ---------- configurações (admin) ---------- */
+function vConfig(kids,C){if(!S.cfgDraft){const ano=new Date().getFullYear();S.cfgDraft={...JSON.parse(JSON.stringify(C)),_ca:+S.cont[`ca-${ano}`]||0,_memo:+S.cont[`memo-${ano}`]||0,_ano:ano}}const X=S.cfgDraft;
+  const inp=(k,a={})=>h("input",{...a,value:X[k]??"",oninput:e=>X[k]=e.target.value});
+  const linhas=(arr,set,rows)=>h("textarea",{rows:String(Math.max(rows||3,arr.length+1)),value:arr.join("\n"),oninput:e=>set(e.target.value.split("\n").map(s=>s.trim()).filter(Boolean))});
+  kids.push(h("h2",{},"Configurações"));
+  kids.push(h("div",{class:"panel","data-ed":"1"},h("h3",{},"Assinatura dos documentos"),
+    h("p",{class:"small muted",style:"margin:0"},"Fica só no banco de dados, não no site público."),
+    h("div",{class:"gf"},h("label",{class:"f"},"Nome completo",inp("sigNome",{placeholder:"Nome completo"})),h("label",{class:"f"},"Posto e quadro",inp("sigPosto",{placeholder:"1º TEN QOBM"})),
+      h("label",{class:"f"},"Função",inp("sigFuncao",{placeholder:"Subcomandante do 3º GBM"})),h("label",{class:"f"},"Cidade (na data)",inp("cidade")))));
+  kids.push(h("div",{class:"panel","data-ed":"1"},h("h3",{},`Numeração de ${X._ano}`),
+    h("p",{class:"small muted",style:"margin:0"},"Informe o último número já emitido no papel. O próximo documento usa o número seguinte."),
+    h("div",{class:"gf"},h("label",{class:"f"},"Última cópia autêntica",h("input",{type:"number",min:"0",value:X._ca,oninput:e=>X._ca=+e.target.value||0})),
+      h("label",{class:"f"},"Último memorando",h("input",{type:"number",min:"0",value:X._memo,oninput:e=>X._memo=+e.target.value||0})))));
+  kids.push(h("div",{class:"panel","data-ed":"1"},h("h3",{},"Textos dos documentos"),
+    h("label",{class:"f"},"Cabeçalho (uma linha por linha)",linhas(X.cabecalho||[],v=>X.cabecalho=v)),
+    h("label",{class:"f"},"Rodapé da cópia autêntica: endereço, CNPJ (uma linha por linha)",linhas(X.rodape||[],v=>X.rodape=v,2)),
+    h("div",{class:"gf"},h("label",{class:"f"},"Nome do livro na cópia autêntica",inp("livro")),h("label",{class:"f"},"Nome do livro no memorando",inp("livroMemo"))),
+    h("div",{class:"gf"},h("label",{class:"f"},"Assunto padrão do memorando",inp("memoAssunto")),h("label",{class:"f"},"Prazo padrão (horas)",inp("memoPrazo",{type:"number",min:"1"}))),
+    h("label",{class:"f"},"Texto padrão do memorando ({prazo}, {livro}, {parte}, {dia} são preenchidos sozinhos)",h("textarea",{rows:"3",value:X.memoModelo,oninput:e=>X.memoModelo=e.target.value})),
+    h("label",{class:"f"},"Destinatários frequentes da cópia autêntica (um por linha)",linhas(X.destinatarios||[],v=>X.destinatarios=v,2))));
+  kids.push(h("div",{class:"panel","data-ed":"1"},h("h3",{},"Listas do lançamento"),
+    h("label",{class:"f"},"Itens do livro: rótulo | abertura (um por linha)",h("textarea",{rows:String(Math.max(3,X.itens.length+1)),value:X.itens.map(i=>i.abertura?`${i.rotulo} | ${i.abertura}`:i.rotulo).join("\n"),
+      oninput:e=>X.itens=e.target.value.split("\n").map(s=>s.trim()).filter(Boolean).map(s=>{const[a,...b]=s.split("|");return{rotulo:a.trim(),abertura:b.join("|").trim()}})})),
+    h("label",{class:"f"},"Tipos de alteração (um por linha)",linhas(X.tipos||[],v=>X.tipos=v))));
+  kids.push(h("div",{class:"sticky row",style:"justify-content:flex-end"},h("button",{onclick:()=>{S.cfgDraft=null;render()}},"Descartar mudanças"),
+    h("button",{class:"primary",onclick:()=>{const{_ca,_memo,_ano,...v}=X;if(!v.itens.length||!v.tipos.length){toast("Deixe pelo menos um item e um tipo.",true);return}v.memoPrazo=+v.memoPrazo||48;
+      W(async()=>{const b=S.db.batch();b.set(S.db.doc("alt_config/geral"),v);b.set(S.db.doc("alt_config/contadores"),{[`ca-${_ano}`]:_ca,[`memo-${_ano}`]:_memo},{merge:true});await b.commit();S.cfgDraft=null;render()},"Configurações salvas.")}},"Salvar configurações")))}
+
+/* ---------- dados ---------- */
+(function(){
+  if(typeof FIREBASE_CONFIG==="undefined"||!FIREBASE_CONFIG.apiKey){S.gate="config";render();return}
+  firebase.initializeApp(FIREBASE_CONFIG);const db=firebase.firestore();S.db=db;
+  if(window.__EMU__){firebase.auth().useEmulator(window.__EMU__.auth);db.useEmulator(...window.__EMU__.fs)}
+  let subs=[];const off=()=>{subs.forEach(f=>{try{f()}catch(_){}});subs=[]};
+  firebase.auth().onAuthStateChanged(async user=>{off();Object.assign(S,{_pedSub:0,pend:false,uid:null,email:"",me:null,config:{},cont:{},usuarios:[],pedidos:[],regs:[],regsOk:false,desp:{},docs:[],meus:[],
+      meuPedido:null,cfgDraft:null,novos:{},sel:null,docEd:null,edReg:null,form:null,fotos:{},despDraft:null});
+    if(!user){S.gate="login";render();return}
+    S.uid=user.uid;S.email=user.email||"";S.gate="carregando";render();
+    const ref=db.doc("alt_usuarios/"+user.uid);
+    /* primeiro login da administradora: as regras só deixam criar se o e-mail for o definido nelas */
+    try{const sn=await ref.get();if(!sn.exists)await ref.set({email:S.email,posto:"",nome:S.email.split("@")[0].toUpperCase(),papel:"admin",ativo:true,trocarSenha:false,criadoEm:new Date().toISOString()})}catch(_){}
+    let started=false;
+    const start=()=>{if(started)return;started=true;
+      subs.push(db.doc("alt_config/geral").onSnapshot(sn=>{S.config=sn.exists?sn.data():{};rr()},e=>console.error(e)));
+      if(isAdmin()){S.tab="busca";
+        subs.push(db.doc("alt_config/contadores").onSnapshot(sn=>{S.cont=sn.exists?sn.data():{};rr()},()=>{}));
+        subs.push(db.collection("alt_registros").onSnapshot(sn=>{S.regs=sn.docs.map(d=>({id:d.id,...d.data()}));S.regsOk=true;rr()},e=>console.error(e)));
+        subs.push(db.collection("alt_despachos").onSnapshot(sn=>{S.desp=Object.fromEntries(sn.docs.map(d=>[d.id,d.data()]));rr()},e=>console.error(e)));
+        subs.push(db.collection("alt_documentos").onSnapshot(sn=>{S.docs=sn.docs.map(d=>({id:d.id,...d.data()}));rr()},e=>console.error(e)));
+        subs.push(db.collection("alt_usuarios").onSnapshot(sn=>{S.usuarios=sn.docs.map(d=>({uid:d.id,...d.data()}));rr()},()=>{}));
+        subs.push(db.collection("alt_pedidos").onSnapshot(sn=>{S.pedidos=sn.docs.map(d=>({id:d.id,...d.data()}));rr()},()=>{}))}
+      else{S.tab="lancar";subs.push(db.collection("alt_registros").where("lancadoUid","==",user.uid).onSnapshot(sn=>{S.meus=sn.docs.map(d=>({id:d.id,...d.data()}));rr()},e=>console.error(e)))}};
+    subs.push(ref.onSnapshot({includeMetadataChanges:true},sn=>{
+      if(!sn.exists){S.me=null;S.gate="semacesso";
+        db.doc("alt_pedidos/"+user.uid).get().then(p=>{S.meuPedido=p.exists?p.data():null;render()},()=>render());
+        if(!S._pedSub){S._pedSub=1;subs.push(db.doc("alt_pedidos/"+user.uid).onSnapshot(p=>{S.meuPedido=p.exists?p.data():null;if(S.gate==="semacesso")render()},()=>{}))}return}
+      if(sn.metadata.hasPendingWrites)return;
+      S.me={uid:user.uid,...sn.data()};
+      S.gate=S.me.ativo===false?"inativo":S.me.trocarSenha?"senha":"ok";
+      if(S.gate==="ok")start();rr()},()=>{S.gate="semacesso";render()}));
+  });
+})();
+</script>
+</body></html>

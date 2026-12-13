@@ -14,6 +14,7 @@ Guia para o Claude trabalhar neste repositório. Responda em português.
 - `firebase-config.js`: configuração pública do Firebase (não é segredo).
 - `firestore.rules`: regras de segurança (cópia de referência).
 - `manifest.webmanifest`, `img/`: ícones e brasões (usados também nos PDFs).
+- `alteracoes/index.html`: app independente das **Alterações do Livro do Oficial** (coleções `alt_*`). Voluntários do ADM (`lancador`) lançam e corrigem as próprias alterações até o despacho; a administradora despacha, busca (por viatura, militar, período, situação) e emite cópia autêntica e memorando em PDF com numeração anual (`alt_config/contadores`). Nas regras, o marcador é `EMAIL_ADMIN_ALTERACOES`. Assinatura, endereço e destinatários ficam em `alt_config/geral`, nunca no repositório.
 
 ## Perfis (RBAC)
 - `usuarios/{uid}`: `papel` = `escalante` ou `oficial`; `oficialId` liga a conta a um oficial; `trocarSenha` força a troca no 1º acesso.
