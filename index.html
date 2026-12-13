@@ -305,7 +305,13 @@ const confirmar=(key,pergunta,rotulo,acao,cls="danger")=>S.confirm===key
   :null;
 
 /* ---------- render ---------- */
-function render(){renderUserbox();if(S.gate!=="ok"){renderGate();return}
+/* trocas homologadas antes da regra do escalado original: grava o original que faltou */
+function repararOrig(){if(S._origChk||!S.canEdit||!S.db||!S.trocas.length||!Object.keys(S.escalas).length)return;S._origChk=true;
+  const ops={},get=k=>ops[k]||(ops[k]={orig:{...(S.escalas[k]?.orig||{})}});let n=0;
+  const fix=(d,orig,exe)=>{const e=S.escalas[d.slice(0,7)];if(!e||e.dias?.[d]!==exe||e.orig?.[d]||orig===exe)return;get(d.slice(0,7)).orig[d]=orig;n++};
+  for(const t of S.trocas){if(t.status!=="homologada")continue;fix(t.diaDe,t.deId,t.paraId);if(t.diaPara)fix(t.diaPara,t.paraId,t.deId)}
+  if(n)W(async()=>{for(const[k,x]of Object.entries(ops))await S.db.doc("escalas/"+k).update({orig:x.orig})},`Contagem corrigida em ${n} dia(s) de troca: o serviço volta a contar para o escalado original.`)}
+function render(){renderUserbox();if(S.gate==="ok"||S.gate===undefined)repararOrig();if(S.gate!=="ok"){renderGate();return}
   document.getElementById("unit").textContent=cfg().unidade||"";
   const tabs=S.canEdit?TABS:TABS.filter(([k])=>!["oficiais","regras"].includes(k));if(!tabs.some(([k])=>k===S.tab))S.tab="escala";
   document.getElementById("tabs").replaceChildren(...tabs.map(([k,l])=>h("button",{class:"tab",role:"tab","aria-selected":String(S.tab===k),onclick:()=>{S.tab=k;S.sel=null;S.confirm=null;render()}},l)));
