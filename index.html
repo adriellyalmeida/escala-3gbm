@@ -329,7 +329,9 @@ function render(){renderUserbox();if(S.gate==="ok"||S.gate===undefined)repararOr
 function vPendencias(kids){const me=meuOf(),L=[];const go=t=>()=>{S.tab=t;render()};
   if(canEdit()){const nt=S.trocas.filter(t=>t.status==="escalante").length,na=S.pedAf.filter(p=>p.status==="pendente").length;
     if(nt&&S.tab!=="trocas")L.push([`${nt} troca(s) aguardando sua homologação.`,"Ver trocas",go("trocas")]);
-    if(na&&S.tab!=="afast")L.push([`${na} afastamento(s) informado(s) por oficiais para confirmar.`,"Ver afastamentos",go("afast")])}
+    if(na&&S.tab!=="afast")L.push([`${na} afastamento(s) informado(s) por oficiais para confirmar.`,"Ver afastamentos",go("afast")]);
+    const ub=cfg().ultimoBackupEm,dd=ub?Math.floor((Date.now()-new Date(ub).getTime())/864e5):null;
+    if(S.db&&S.dl&&(dd===null||dd>=7))L.push([dd===null?"Você ainda não baixou nenhum backup do banco de dados.":`Último backup do banco de dados: há ${dd} dias.`,"Baixar backup agora",baixarBackup])}
   if(me){const nt=S.trocas.filter(t=>devoAceitar(t,me)).length;if(nt&&S.tab!=="trocas")L.push([`${nt} troca(s) esperando a sua aprovação.`,"Responder",go("trocas")])}
   L.forEach(([t,b,f])=>kids.push(h("div",{class:"note warn row spread"},h("span",{},t),h("button",{onclick:f},b))))}
 function renderUserbox(){const b=document.getElementById("userbox");if(!b)return;
@@ -932,7 +934,8 @@ function bancoJSON(){const limpa=o=>{const y={...o};delete y.id;delete y.uid;del
   return{exportadoEm:new Date().toISOString(),oficiais:Object.fromEntries(S.oficiais.map(o=>[o.id,limpa(o)])),afastamentos:Object.fromEntries(S.afast.map(a=>[a.id,limpa(a)])),
     escalas:JSON.parse(JSON.stringify(S.escalas)),config:{geral:JSON.parse(JSON.stringify(S.config||{}))},trocas:Object.fromEntries(S.trocas.map(t=>[t.id,limpa(t)]))}}
 async function baixarBackup(){const s=JSON.stringify(bancoJSON(),null,1);
-  try{await S.dl.save({filename:`escala-3gbm-backup-${hoje()}.json`,data:new Blob([s],{type:"application/json"})});toast("Backup baixado.")}catch(e){if(!e||e.code!=="declined")toast("Não foi possível baixar.",true)}}
+  try{await S.dl.save({filename:`escala-3gbm-backup-${hoje()}.json`,data:new Blob([s],{type:"application/json"})});toast("Backup baixado. Guarde o arquivo no Google Drive ou em outro local seguro.");
+    if(S.canEdit&&S.db)S.db.doc("config/geral").update({ultimoBackupEm:new Date().toISOString()}).catch(()=>{})}catch(e){if(!e||e.code!=="declined")toast("Não foi possível baixar.",true)}}
 async function baixarPlanilha(){if(!S.dl){toast("O download não está disponível aqui.",true);return}
   toast("Gerando planilha…");let X;try{X=await loadXLSX()}catch(_){toast("Não foi possível carregar o gerador de planilha. Verifique a conexão.",true);return}
   const C=cfg(),byId=Object.fromEntries(S.oficiais.map(o=>[o.id,o])),lab=id=>byId[id]?ofLabel(byId[id]).toUpperCase():(id||"");
@@ -988,7 +991,7 @@ async function exportarAfast(){if(!S.dl){toast("O download não está disponíve
   const out=X.write(wb,{bookType:"xlsx",type:"array"});
   try{await S.dl.save({filename:`afastamentos-3gbm-${hj}.xlsx`,data:new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})});toast("Planilha baixada.")}catch(e){if(!e||e.code!=="declined")toast("Não foi possível baixar a planilha.",true)}}
 function vBanco(extra){return h("div",{class:"panel"},h("h3",{},"Banco de dados"),
-  h("p",{class:"small muted",style:"margin:0"},"Baixe tudo o que está gravado: a planilha (Excel) para consultar e arquivar, e o backup (.json) para restaurar ou levar os dados para outra versão do app."),
+  h("p",{class:"small muted",style:"margin:0"},"Baixe tudo o que está gravado: a planilha (Excel) para consultar e arquivar, e o backup (.json) para restaurar os dados em Importar dados, logo abaixo. Baixe o backup ao menos uma vez por semana e sempre depois de publicar uma escala; guarde no Google Drive."),
   h("div",{class:"row"},h("button",{class:"primary",onclick:baixarPlanilha},"Baixar planilha (.xlsx)"),h("button",{onclick:baixarBackup},"Baixar backup (.json)")),extra||null)}
 function vRegras(kids){
   const C=cfg(),E=ed(),y=+S.mes.slice(0,4);
