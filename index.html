@@ -1071,12 +1071,15 @@ function vGerador(k,c,e){
   const cor=(C.corridas||[]).filter(r=>r.inicio<=fim&&r.fim>=ini);
   const ant=c.escalas[mesMais(k,-1)];
   const nFix=e?Object.keys(e.manuais||{}).length+Object.keys(e.subs||{}).length:0;
-  const chk=h("input",{type:"checkbox",id:"ger-fix",checked:S.keepFix!==false,onchange:ev=>{S.keepFix=ev.target.checked}});
+  const chk=h("input",{type:"checkbox",id:"ger-fix",checked:S.keepFix!==false,onchange:ev=>{S.keepFix=ev.target.checked;render()}});
   const item=(ok,txt)=>h("li",{},h("span",{class:"chip "+(ok?"ok":"warn"),style:"margin-right:8px"},ok?"OK":"Confira"),txt);
   const gerarBtn=S.confirm==="gerar"
-    ?h("span",{class:"row",style:"gap:6px"},h("span",{class:"small"},`Substituir a escala de ${MESES[+k.slice(5,7)-1]}${S.keepFix!==false&&nFix?` (mantendo ${nFix} dia(s) fixado(s))`:""}?`),
-      h("button",{class:"primary",onclick:()=>{S.confirm=null;salvarGerada(k,S.keepFix!==false)}},"Gerar"),h("button",{onclick:()=>{S.confirm=null;render()}},"Cancelar"))
-    :h("button",{class:"primary",onclick:()=>{if(e){S.confirm="gerar";render()}else salvarGerada(k,true)}},e?`Gerar novamente ${MESES[+k.slice(5,7)-1]}`:`Gerar escala de ${MESES[+k.slice(5,7)-1]}`);
+    ?h("div",{class:"note "+(nFix&&S.keepFix===false?"warn":""),style:"display:flex;flex-direction:column;gap:8px;width:100%"},
+      h("span",{class:"small"},`Substituir a escala de ${MESES[+k.slice(5,7)-1]}?`),
+      nFix?h("label",{class:"row small",style:"gap:6px"},chk,`Manter os ${nFix} dia(s) fixados à mão, trocas homologadas e substitutos`):null,
+      nFix&&S.keepFix===false?h("strong",{class:"small"},`Atenção: os ${nFix} dia(s) fixados serão apagados.`):null,
+      h("span",{class:"row",style:"gap:6px"},h("button",{class:"primary",onclick:()=>{S.confirm=null;salvarGerada(k,S.keepFix!==false)}},"Gerar"),h("button",{onclick:()=>{S.confirm=null;render()}},"Cancelar")))
+    :h("button",{class:"primary",onclick:()=>{if(e){S.keepFix=true;S.confirm="gerar";render()}else salvarGerada(k,true)}},e?`Gerar novamente ${MESES[+k.slice(5,7)-1]}`:`Gerar escala de ${MESES[+k.slice(5,7)-1]}`);
   return h("details",{class:"panel hl",open:!e||S.openGer?"":null,ontoggle:ev=>{S.openGer=ev.target.open}},
     h("summary",{style:"cursor:pointer;list-style:none"},h("div",{class:"row spread"},h("h3",{},e?"Gerar escala novamente":"Gerar escala do mês"),h("span",{class:"small muted"},e?"Abrir":""))),
     h("p",{class:"small muted",style:"margin:0"},`Confira os dados abaixo antes de gerar. O sistema preenche primeiro os dias vermelhos e depois os pretos, escolhendo quem está há mais dias sem tirar aquela escala, com folga mínima de ${C.folgaMinima} dias, ${C.diasApresentacao||0} dia(s) de apresentação após afastamento e desempate por menos serviços.`),
@@ -1086,7 +1089,6 @@ function vGerador(k,c,e){
       item(true,`Afastamentos que atingem o mês: ${af.length?af.map(a=>`${byId[a.oficialId]?.nome||"?"} ${ddmm(a.inicio)}–${ddmm(a.fim)}`).join("; "):"nenhum"}.`),
       item(true,`Escala corrida: ${cor.length?cor.map(r=>`${ddmm(r.inicio)} a ${ddmm(r.fim)}`).join("; "):"nenhum período neste mês"}.`),
       item(!!ant,ant?`Mês anterior (${nomeMes(mesMais(k,-1))}) está lançado e entra na contagem${ant.publicada?"":" (ainda em rascunho)"}.`:`O mês anterior não está lançado no app: a contagem parte de ${ddmmyy(C.inicioContagem)}.`)),
-    e&&nFix?h("label",{class:"row small",style:"gap:6px"},chk,`Manter os ${nFix} dia(s) fixados à mão, trocas homologadas e substitutos`):null,
     h("div",{class:"row"},gerarBtn,h("button",{onclick:()=>{S.mes=mesMais(k,1);S.sel=null;S.confirm=null;S.openGer=true;render()}},"Ir para o próximo mês ›")),
     h("p",{class:"small muted",style:"margin:0"},"A escala gerada fica como rascunho. Revise, ajuste dias clicando no calendário e clique em Publicar."));
 }
@@ -1096,7 +1098,7 @@ function salvarGerada(k,manter=true){const c0=ctx(),e=c0.escalas[k]||{};
   const c=manter?c0:{...c0,escalas:{...c0.escalas,[k]:{}}};const g=gerar(k,c);
   if(!Object.keys(g.dias).length&&!Object.keys(g.subs).length){toast("Nenhum oficial disponível. Verifique os postos que concorrem e os afastamentos.",true);return}
   const orig=Object.fromEntries(Object.entries(e.orig||{}).filter(([d])=>g.dias[d]&&g.dias[d]===e.dias?.[d]));
-  S.sel=null;W(()=>S.db.doc("escalas/"+k).set({dias:g.dias,manuais:g.manuais,subs:g.subs,orig,publicada:!!e.publicada,geradaEm:new Date().toISOString()}),e.dias?"Escala refeita.":"Escala gerada como rascunho. Revise e publique.")}
+  S.sel=null;W(()=>S.db.doc("escalas/"+k).set({dias:g.dias,manuais:g.manuais,subs:g.subs,orig,publicada:!!e.publicada,geradaEm:new Date().toISOString()}),e.dias?`Escala refeita${manter?`, mantendo ${Object.keys(g.manuais).length+Object.keys(g.subs).length} dia(s) fixado(s)`:""}.`:"Escala gerada como rascunho. Revise e publique.")}
 function copiar(k,c){const e=c.escalas[k],C=cfgOf(c.config),byId=Object.fromEntries(c.oficiais.map(o=>[o.id,o]));
   const L=[`ESCALA DE SERVIÇO — COMANDANTE DE SOCORRO${C.unidade?" — "+C.unidade.toUpperCase():""}`,`${MESES[+k.slice(5,7)-1].toUpperCase()} DE ${k.slice(0,4)}`,""];
   for(const d of diasDoMes(k)){const o=byId[e.dias?.[d]],f=feriado(d,C);L.push(`${ddmm(d)} ${WD[wd(d)].toUpperCase()}${tipo(d,C)==="v"?"*":" "} — ${o?ofLabel(o).toUpperCase():e.subs?.[d]||"—"}${f?` (${f})`:""}`)}
