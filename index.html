@@ -237,7 +237,7 @@ function executores(c){const m={};for(const e of Object.values(c.escalas))for(co
 function inicioEf(C,d){const ini=C.inicioContagem||"1900-01-01";return d<ini?d.slice(0,7)+"-01":ini}
 /* dias desde o último serviço do tipo t ("p","v" ou "c" = qualquer) antes de d */
 function contador(id,t,d,serv,C){const ini=inicioEf(C,d);let last=null;
-  for(const x in serv){if(serv[x]!==id||x>=d||x<ini)continue;if(t!=="c"&&tipo(x,C)!==t&&!emCorrida(x,C))continue;if(!last||x>last)last=x}
+  for(const x in serv){if(serv[x]!==id||x>=d||x<ini)continue;if(t!=="c"&&tipo(x,C)!==t)continue;if(!last||x>last)last=x}
   const from=last||addD(ini,-1);
   if(t==="c")return diff(from,d);
   let n=0;for(let x=addD(from,1);x<=d;x=addD(x,1))if(tipo(x,C)===t)n++;return n}

@@ -29,7 +29,8 @@ Guia para o Claude trabalhar neste repositório. Responda em português.
 - Escolha do dia: maior contador de dias sem servir naquela escala (contadores P e V independentes); a distribuição começa pela vermelha. Desempate: menos serviços no ano, depois o mais moderno.
 - Quem concorre: oficial ativo cujo posto está em `postosConcorrem`, ou com `oficiais.escala = "sim"` (reativado na escala); `escala = "nao"` tira da escala. Afastamentos de quem não concorre não aparecem na escala do mês (PDF, texto, planilha, gerador).
 - Folga mínima de 3 dias. 1 dia de apresentação após afastamento.
-- **Escala corrida**: ligada por período pelo escalante; entra quem folga mais.
+- **Escala corrida**: ligada por período pelo escalante; entra quem folga mais (dias corridos desde o último serviço de qualquer tipo). Serviço tirado na corrida conta só para o contador do tipo do dia (P em dia útil, V em sáb/dom/feriado/ponto facultativo).
+- Contadores P e V = quantidade de dias daquele tipo desde o último serviço naquele tipo.
 - Contagem começa em `config.inicioContagem` (01/12/2026); meses anteriores são histórico.
 - Substituto ST/SGT (determinação do COP): nome livre no dia, fora dos contadores.
 - **Trocas**: os dois militares aprovam, a escalante homologa. A homologação grava quem tira o serviço em `dias` e o escalado original em `orig`. **Toda contagem usa o original** (`servicos()`); telas de "quem está de serviço", calendário e PDF usam `executores()`. Autorização conta para o nomeado original; permuta não altera contadores. Aviso (sem bloquear) se quem cobre fica sem folga mínima ou afastado.
