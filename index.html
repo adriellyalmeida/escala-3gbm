@@ -202,7 +202,7 @@ const S={db:null,nodb:false,canEdit:false,oficiais:[],afast:[],escalas:{},config
   mes:null,tab:"escala",sel:null,confirm:null,editOf:null,showOld:false,
   uid:null,email:"",meuUser:null,usuarios:[],gate:"carregando",dl:null,assin:null,assinPub:null,trocas:[],pedAf:[],novosAcessos:{},tf:{}};
 const meuOf=()=>S.meuUser&&S.meuUser.oficialId?S.oficiais.find(o=>o.id===S.meuUser.oficialId)||null:null;
-const assinDoc=()=>S.canEdit?S.assin:S.assinPub;
+const assinDoc=()=>S.master?S.assin:S.assinPub;
 function senhaProvisoria(){const A="23456789abcdefghjkmnpqrstuvwxyz",r=crypto.getRandomValues(new Uint32Array(8));let c="";r.forEach(n=>c+=A[n%A.length]);return "3gbm-"+c}
 const SITE=()=>location.origin+location.pathname.replace(/index\.html$/,"");
 function syncAssinPub(){if(!canEdit()||!S.ldAssin||!S.ldPub)return;const a=S.assin,p=S.assinPub;
@@ -219,7 +219,7 @@ const DEMO_OF=[["1º Ten","MOURA",1],["1º Ten","ARAÚJO",2],["1º Ten","BRAGA",
   .map(([posto,nome,antiguidade],i)=>({id:"x"+i,posto,nome,antiguidade,ativo:true}));
 function demoCtx(){const k=S.mes;const c={oficiais:DEMO_OF,afast:[{id:"a1",oficialId:"x2",inicio:k+"-10",fim:k+"-24",motivo:"Férias"}],escalas:{},config:{...DEFAULTS,inicioContagem:k+"-01"}};
   c.escalas[k]={...gerar(k,c),publicada:true};return c}
-function ctx(){return isDemo()?demoCtx():{oficiais:S.oficiais,afast:S.afast,escalas:S.canEdit?S.escalas:Object.fromEntries(Object.entries(S.escalas).filter(([,e])=>e.publicada)),config:cfg()}}
+function ctx(){return isDemo()?demoCtx():{oficiais:S.oficiais,afast:S.afast,escalas:P("escala")?S.escalas:Object.fromEntries(Object.entries(S.escalas).filter(([,e])=>e.publicada)),config:cfg()}}
 
 /* ---------- regras ---------- */
 function ordenar(ofs){return[...ofs].sort((a,b)=>POSTOS.indexOf(a.posto)-POSTOS.indexOf(b.posto)||(+a.antiguidade||999)-(+b.antiguidade||999)||String(a.nome).localeCompare(b.nome))}
@@ -302,44 +302,50 @@ let wq=Promise.resolve();
 function W(fn,ok){wq=wq.then(fn).then(()=>ok&&toast(ok)).catch(e=>{const c=e&&e.code;
   toast(c==="invalid_argument"?"Você não tem permissão para alterar a escala. Peça acesso de Editor.":c==="quota_exceeded"?"Limite de armazenamento atingido.":"Não foi possível salvar. Tente de novo.",true)});return wq}
 const ofLabel=o=>o?`${o.posto} ${o.nome}`:"—";
-const canEdit=()=>S.canEdit&&S.db&&!isDemo();
-const ed=()=>S.canEdit&&S.db;
+/* permissões: escalante (master) tem tudo; escalante temporário tem só as áreas marcadas, até a data limite */
+const AREAS=[["escala","Escala: gerar, ajustar e publicar"],["afast","Afastamentos: lançar e confirmar pedidos"],["trocas","Trocas: registrar e homologar"],["oficiais","Oficiais: cadastro e antiguidade"],["regras","Regras e datas: feriados, pontos facultativos e escala corrida"]];
+const AREA_TAB={escala:"escala",espelho:"escala",perfil:"escala",trocas:"trocas",afast:"afast",oficiais:"oficiais",regras:"regras"};
+const tempOk=u=>!!(u&&u.temp&&u.temp.ateStr&&u.temp.ateStr>=hoje());
+const P=a=>!!S.meuUser&&(S.master||(tempOk(S.meuUser)&&!!S.meuUser.temp[a]));
+const anyP=()=>S.master||AREAS.some(([a])=>P(a));
+const canEdit=()=>S.db&&!isDemo()&&P(AREA_TAB[S.tab]||"escala");
+const ed=()=>S.db&&P(AREA_TAB[S.tab]||"escala");
 const confirmar=(key,pergunta,rotulo,acao,cls="danger")=>S.confirm===key
   ?h("span",{class:"row",style:"gap:6px"},pergunta?h("span",{class:"small"},pergunta):null,h("button",{class:cls,onclick:()=>{S.confirm=null;acao()}},rotulo),h("button",{onclick:()=>{S.confirm=null;render()}},"Cancelar"))
   :null;
 
 /* ---------- render ---------- */
 /* trocas homologadas antes da regra do escalado original: grava o original que faltou */
-function repararOrig(){if(S._origChk||!S.canEdit||!S.db||!S.trocas.length||!Object.keys(S.escalas).length)return;S._origChk=true;
+function repararOrig(){if(S._origChk||!P("escala")||!S.db||!S.trocas.length||!Object.keys(S.escalas).length)return;S._origChk=true;
   const ops={},get=k=>ops[k]||(ops[k]={orig:{...(S.escalas[k]?.orig||{})}});let n=0;
   const fix=(d,orig,exe)=>{const e=S.escalas[d.slice(0,7)];if(!e||e.dias?.[d]!==exe||e.orig?.[d]||orig===exe)return;get(d.slice(0,7)).orig[d]=orig;n++};
   for(const t of S.trocas){if(t.status!=="homologada")continue;fix(t.diaDe,t.deId,t.paraId);if(t.diaPara)fix(t.diaPara,t.paraId,t.deId)}
   if(n)W(async()=>{for(const[k,x]of Object.entries(ops))await S.db.doc("escalas/"+k).update({orig:x.orig})},`Contagem corrigida em ${n} dia(s) de troca: o serviço volta a contar para o escalado original.`)}
 function render(){renderUserbox();if(S.gate==="ok"||S.gate===undefined)repararOrig();if(S.gate!=="ok"){renderGate();return}
   document.getElementById("unit").textContent=cfg().unidade||"";
-  const tabs=S.canEdit?TABS:TABS.filter(([k])=>!["oficiais","regras"].includes(k));if(!tabs.some(([k])=>k===S.tab))S.tab="escala";
+  const tabs=TABS.filter(([k])=>!["oficiais","regras"].includes(k)||P(k));if(!tabs.some(([k])=>k===S.tab))S.tab="escala";
   document.getElementById("tabs").replaceChildren(...tabs.map(([k,l])=>h("button",{class:"tab",role:"tab","aria-selected":String(S.tab===k),onclick:()=>{S.tab=k;S.sel=null;S.confirm=null;render()}},l)));
   const app=document.getElementById("app"),kids=[];
   if(!loaded()){app.replaceChildren(h("p",{class:"muted"},S.stale?"Não foi possível carregar os dados ainda. A página continua tentando.":"Carregando escala…"));return}
   if(!S.mes){const h0=hoje().slice(0,7),i0=cfg().inicioContagem.slice(0,7);S.mes=h0<i0?i0:h0}
   if(S.nodb)kids.push(h("div",{class:"note warn"},"Os dados compartilhados não estão disponíveis nesta visualização. Abaixo, um exemplo com oficiais fictícios."));
-  else if(!S.canEdit&&!meuOf())kids.push(h("div",{class:"note"},"Sua conta ainda não está ligada a um oficial da escala. Fale com o escalante."));
+  else if(!anyP()&&!meuOf())kids.push(h("div",{class:"note"},"Sua conta ainda não está ligada a um oficial da escala. Fale com o escalante."));
   vPendencias(kids);
   if(S.stale)kids.push(h("div",{class:"note warn"},"Os dados podem estar desatualizados: a conexão está lenta."));
-  if(canEdit()&&["escala","afast"].includes(S.tab))vConflitos(kids);
+  if(S.db&&!isDemo()&&P("escala")&&["escala","afast"].includes(S.tab))vConflitos(kids);
   ({escala:vEscala,espelho:vEspelho,trocas:vTrocas,perfil:vPerfil,oficiais:vOficiais,afast:vAfast,regras:vRegras})[S.tab](kids);
   app.replaceChildren(...kids)}
 
 function vPendencias(kids){const me=meuOf(),L=[];const go=t=>()=>{S.tab=t;render()};
-  if(canEdit()){const nt=S.trocas.filter(t=>t.status==="escalante").length,na=S.pedAf.filter(p=>p.status==="pendente").length;
+  if(S.db&&anyP()){const nt=P("trocas")?S.trocas.filter(t=>t.status==="escalante").length:0,na=P("afast")?S.pedAf.filter(p=>p.status==="pendente").length:0;
     if(nt&&S.tab!=="trocas")L.push([`${nt} troca(s) aguardando sua homologação.`,"Ver trocas",go("trocas")]);
     if(na&&S.tab!=="afast")L.push([`${na} afastamento(s) informado(s) por oficiais para confirmar.`,"Ver afastamentos",go("afast")]);
     const ub=cfg().ultimoBackupEm,dd=ub?Math.floor((Date.now()-new Date(ub).getTime())/864e5):null;
-    if(S.db&&S.dl&&(dd===null||dd>=7))L.push([dd===null?"Você ainda não baixou nenhum backup do banco de dados.":`Último backup do banco de dados: há ${dd} dias.`,"Baixar backup agora",baixarBackup])}
+    if(S.master&&S.db&&S.dl&&(dd===null||dd>=7))L.push([dd===null?"Você ainda não baixou nenhum backup do banco de dados.":`Último backup do banco de dados: há ${dd} dias.`,"Baixar backup agora",baixarBackup])}
   if(me){const nt=S.trocas.filter(t=>devoAceitar(t,me)).length;if(nt&&S.tab!=="trocas")L.push([`${nt} troca(s) esperando a sua aprovação.`,"Responder",go("trocas")])}
   L.forEach(([t,b,f])=>kids.push(h("div",{class:"note warn row spread"},h("span",{},t),h("button",{onclick:f},b))))}
 function renderUserbox(){const b=document.getElementById("userbox");if(!b)return;
-  const mo=meuOf(),nm=mo?ofLabel(mo).toUpperCase():S.canEdit?"ESCALANTE":S.email;
+  const mo=meuOf(),nm=(mo?ofLabel(mo).toUpperCase():S.master?"ESCALANTE":S.email)+(!S.master&&tempOk(S.meuUser)?" · ESCALANTE TEMPORÁRIO":"");
   b.replaceChildren(...(S.uid?[h("span",{title:S.email||""},nm),h("button",{class:"ghost",onclick:()=>firebase.auth().signOut()},"Sair")]:[]))}
 function renderGate(){const app=document.getElementById("app");document.getElementById("tabs").replaceChildren();const kids=[];
   if(S.gate==="carregando")kids.push(h("p",{class:"muted"},"Carregando…"));
@@ -500,7 +506,7 @@ function vEscala(kids){
   const acts=h("div",{class:"row"});
   const conf=confirmar("apagar",`Apagar a escala de ${MESES[+k.slice(5,7)-1]}?`,"Apagar",()=>{S.sel=null;W(()=>S.db.doc("escalas/"+k).delete(),"Escala apagada.")});
   if(e)acts.append(h("button",{onclick:()=>copiar(k,c)},"Copiar texto"));
-  if(e&&S.dl)acts.append(h("button",{class:"primary",onclick:()=>gerarPDF(k,c)},"Gerar PDF"),S.canEdit?h("button",{onclick:()=>exportarMes(k,c)},"Exportar planilha"):"");
+  if(e&&S.dl)acts.append(h("button",{class:"primary",onclick:()=>gerarPDF(k,c)},"Gerar PDF"),P("escala")?h("button",{onclick:()=>exportarMes(k,c)},"Exportar planilha"):"");
   if(canEdit()){
     if(!e){}
     else if(conf)acts.append(conf);
@@ -676,10 +682,11 @@ function vMetricas(kids,c,k,ofs,serv){
 function vPerfil(kids){
   const c=ctx(),C=cfgOf(c.config),hj=hoje(),me=meuOf();
   kids.push(h("h2",{},"Meu perfil"));
-  if(S.canEdit)kids.push(h("div",{class:"note"},h("strong",{},"Perfil master (escalante). "),"Você gera, publica e ajusta a escala, homologa trocas, confirma afastamentos e cria o acesso de cada oficial na aba Oficiais."));
+  if(!S.master&&tempOk(S.meuUser))kids.push(h("div",{class:"note"},h("strong",{},`Escalante temporário até ${ddmmyy(S.meuUser.temp.ateStr)}. `),"Você pode: "+AREAS.filter(([a])=>S.meuUser.temp[a]).map(([,l])=>l.split(":")[0]).join(", ")+"."));
+  if(S.master)kids.push(h("div",{class:"note"},h("strong",{},"Perfil master (escalante). "),"Você gera, publica e ajusta a escala, homologa trocas, confirma afastamentos e cria o acesso de cada oficial na aba Oficiais."));
   kids.push(vSenha());
-  if(!me&&!S.canEdit){kids.push(h("div",{class:"panel"},h("p",{style:"margin:0"},"Sua conta ainda não está ligada a um oficial da escala. Fale com o escalante.")));return}
-  if(!me){const livres=ordenar(S.oficiais.filter(o=>!S.usuarios.some(u=>u.oficialId===o.id)));if(!livres.length)return;
+  if(!me&&!anyP()){kids.push(h("div",{class:"panel"},h("p",{style:"margin:0"},"Sua conta ainda não está ligada a um oficial da escala. Fale com o escalante.")));return}
+  if(!me&&S.master){const livres=ordenar(S.oficiais.filter(o=>!S.usuarios.some(u=>u.oficialId===o.id)));if(!livres.length)return;
     const sel=h("select",{id:"vin-of"},livres.map(o=>h("option",{value:o.id},ofLabel(o))));
     kids.push(h("form",{class:"panel",onsubmit:ev=>{ev.preventDefault();if(sel.value)W(()=>S.db.doc("usuarios/"+S.uid).update({oficialId:sel.value}),"Perfil vinculado.")}},
       h("h3",{},"Você também concorre à escala?"),h("p",{class:"small muted",style:"margin:0"},"Opcional: ligue a sua conta a um oficial da lista."),
@@ -707,13 +714,13 @@ function vTrocas(kids){
   const c=ctx(),C=cfgOf(c.config),hj=hoje(),me=meuOf(),byId=Object.fromEntries(S.oficiais.map(o=>[o.id,o])),serv=executores(c);
   kids.push(h("h2",{},"Trocas de serviço"));
   kids.push(h("p",{class:"small muted",style:"margin:0"},"Os dois militares envolvidos aprovam, depois o escalante homologa. Só então a escala muda e o documento em PDF fica disponível. Permuta: cada um assume o dia do outro. Autorização: substituição sem permuta, o substituto apenas cobre o serviço."));
-  const podePedir=S.db&&(S.canEdit||me);
+  const podePedir=S.db&&(P("trocas")||me);
   if(podePedir){
-    const tf=S.tf;if(!S.canEdit)tf.de=me.id;
+    const tf=S.tf;if(!P("trocas"))tf.de=me.id;
     const futuros=id=>Object.keys(serv).filter(d=>serv[d]===id&&d>=hj).sort();
     const ativos=ordenar(S.oficiais.filter(o=>concorre(o,C)));
     const set=(k,v)=>{tf[k]=v;if(k==="de"){tf.diaDe="";}if(k==="para")tf.diaPara="";render()};
-    const sDe=S.canEdit?h("select",{id:"tr-de",onchange:ev=>set("de",ev.target.value)},h("option",{value:""},"— oficial —"),ativos.map(o=>h("option",{value:o.id,selected:o.id===tf.de},ofLabel(o)))):null;
+    const sDe=P("trocas")?h("select",{id:"tr-de",onchange:ev=>set("de",ev.target.value)},h("option",{value:""},"— oficial —"),ativos.map(o=>h("option",{value:o.id,selected:o.id===tf.de},ofLabel(o)))):null;
     const sDia=h("select",{id:"tr-dia",onchange:ev=>set("diaDe",ev.target.value)},h("option",{value:""},"— serviço —"),(tf.de?futuros(tf.de):[]).map(d=>h("option",{value:d,selected:d===tf.diaDe},`${WD[wd(d)]} ${ddmmyy(d)} · ${tipo(d,C)==="v"?"vermelha":"preta"}`)));
     const sPara=h("select",{id:"tr-para",onchange:ev=>set("para",ev.target.value)},h("option",{value:""},"— substituto —"),ativos.filter(o=>o.id!==tf.de).map(o=>h("option",{value:o.id,selected:o.id===tf.para},ofLabel(o))));
     const sDiaP=h("select",{id:"tr-diap",onchange:ev=>set("diaPara",ev.target.value)},h("option",{value:""},"Sem permuta (autorização)"),(tf.para?futuros(tf.para):[]).map(d=>h("option",{value:d,selected:d===tf.diaPara},`${WD[wd(d)]} ${ddmmyy(d)} · ${tipo(d,C)==="v"?"vermelha":"preta"}`)));
@@ -726,18 +733,18 @@ function vTrocas(kids){
         const agora=new Date().toISOString();
         const doc={deId:tf.de,paraId:tf.para,diaDe:tf.diaDe,diaPara:tf.diaPara||null,status:"colega",aceiteDe:me&&me.id===tf.de?agora:null,aceitePara:me&&me.id===tf.para?agora:null,obs:fObs.value.trim(),criadoPorUid:S.uid||null,criadoEm:agora};
         S.tf={};W(()=>S.db.collection("trocas").add(doc),"Pedido registrado. Aguardando a aprovação dos militares.")}},
-      h("h3",{},S.canEdit?"Registrar troca":"Pedir troca"),
-      h("div",{class:"gf"},sDe?h("label",{class:"f"},"Oficial",sDe):null,h("label",{class:"f"},S.canEdit?"Serviço a trocar":"Meu serviço",sDia),h("label",{class:"f"},"Substituto",sPara),h("label",{class:"f"},"Serviço do substituto",sDiaP),h("label",{class:"f"},"Motivo",fObs),
-        h("div",{},h("button",{class:"primary",type:"submit"},S.canEdit?"Registrar":"Enviar pedido"))),
+      h("h3",{},P("trocas")?"Registrar troca":"Pedir troca"),
+      h("div",{class:"gf"},sDe?h("label",{class:"f"},"Oficial",sDe):null,h("label",{class:"f"},P("trocas")?"Serviço a trocar":"Meu serviço",sDia),h("label",{class:"f"},"Substituto",sPara),h("label",{class:"f"},"Serviço do substituto",sDiaP),h("label",{class:"f"},"Motivo",fObs),
+        h("div",{},h("button",{class:"primary",type:"submit"},P("trocas")?"Registrar":"Enviar pedido"))),
       avisos.length?h("div",{class:"note warn small"},"Atenção: "+avisos.join(" · ")):null))}
   else if(S.uid&&S.db)kids.push(h("div",{class:"note"},"Para pedir trocas, sua conta precisa estar ligada a um oficial. Fale com o escalante."));
   const lista=[...S.trocas].sort((a,b)=>String(b.criadoEm).localeCompare(String(a.criadoEm)));
   if(!lista.length){kids.push(h("div",{class:"panel"},h("p",{class:"muted",style:"margin:0"},"Nenhuma troca registrada.")));return}
   const rows=lista.map(t=>{const[stl,stc]=ST_TROCA[t.status]||[t.status,""],A=byId[t.deId],B=byId[t.paraId];const acts=[];
     if(devoAceitar(t,me))acts.push(h("button",{class:"primary",onclick:()=>aceitar(t,me)},"Aprovar"),h("button",{onclick:()=>W(()=>S.db.doc("trocas/"+t.id).update({status:"recusada",recusadaPor:me.id,respostaEm:new Date().toISOString()}),"Troca recusada.")},"Recusar"));
-    if(["colega","escalante"].includes(t.status)&&(S.canEdit||(me&&me.id===t.deId)))acts.push(h("button",{class:"ghost danger",onclick:()=>W(()=>S.db.doc("trocas/"+t.id).update({status:S.canEdit&&!(me&&me.id===t.deId)?"negada":"cancelada"}),"Troca encerrada.")},S.canEdit&&!(me&&me.id===t.deId)?"Negar":"Cancelar"));
+    if(["colega","escalante"].includes(t.status)&&(P("trocas")||(me&&me.id===t.deId)))acts.push(h("button",{class:"ghost danger",onclick:()=>W(()=>S.db.doc("trocas/"+t.id).update({status:P("trocas")&&!(me&&me.id===t.deId)?"negada":"cancelada"}),"Troca encerrada.")},P("trocas")&&!(me&&me.id===t.deId)?"Negar":"Cancelar"));
     if(t.status==="escalante"&&canEdit())acts.unshift(h("button",{class:"primary",onclick:()=>homologar(t)},"Homologar"));
-    if(t.status==="homologada"&&S.dl&&(S.canEdit||(me&&[t.deId,t.paraId].includes(me.id))))acts.push(h("button",{onclick:()=>gerarPDFTroca(t)},"PDF"));
+    if(t.status==="homologada"&&S.dl&&(P("trocas")||(me&&[t.deId,t.paraId].includes(me.id))))acts.push(h("button",{onclick:()=>gerarPDFTroca(t)},"PDF"));
     return h("tr",{},h("td",{},h("span",{class:"name"},A?.nome||"?")," ",h("span",{class:"mono small"},ddmm(t.diaDe))),
       h("td",{},"⇄"),h("td",{},h("span",{class:"name"},B?.nome||"?")," ",h("span",{class:"mono small"},t.diaPara?ddmm(t.diaPara):"cobre")),
       h("td",{class:"small muted"},(t.diaPara?"Permuta":"Autorização")+(t.obs?" · "+t.obs:"")),h("td",{},h("span",{class:"chip "+stc},stl),t.status==="colega"?h("div",{class:"small muted"},`${A?.nome||"?"} ${aceitouDe(t)?"✓":"pendente"} · ${B?.nome||"?"} ${aceitouPara(t)?"✓":"pendente"}`):null),h("td",{},h("div",{class:"row",style:"gap:4px"},acts)))});
@@ -761,7 +768,7 @@ function homologar(t){
 function vOficiais(kids){
   const C=cfg(),hj=hoje();
   kids.push(h("div",{class:"row spread"},h("h2",{},"Oficiais"),h("span",{class:"small muted"},`${S.oficiais.length} cadastrados`)));
-  if(canEdit())vAcessos(kids);
+  if(S.master&&canEdit())vAcessos(kids);
   if(ed()){
     const eo=S.editOf?S.oficiais.find(o=>o.id===S.editOf):null;
     const fPosto=h("select",{id:"of-posto"},POSTOS.map(p=>h("option",{value:p,selected:eo?eo.posto===p:p==="1º Ten"},p)));
@@ -794,7 +801,7 @@ function vOficiais(kids){
     return h("tr",{class:o.ativo===false?"off":""},h("td",{class:"num"},i+1),h("td",{},o.posto),h("td",{class:"num"},ant),h("td",{class:"small muted"},o.quadro||""),h("td",{class:"name"},o.nome),
       h("td",{},conc?h("span",{class:"chip ok"},"Concorre"):h("span",{class:"chip"},o.ativo===false?"Inativo":o.escala==="nao"?"Fora da escala":"Não concorre")),
       h("td",{},a?h("span",{class:"chip warn"},`${SIGLA[a.motivo]||"AF"} até ${ddmm(a.fim)}`):"—"),
-      h("td",{},(()=>{const u=S.usuarios.find(x=>x.oficialId===o.id);if(!canEdit())return "";if(!u)return h("span",{class:"chip"},"Sem acesso");
+      h("td",{},(()=>{const u=S.usuarios.find(x=>x.oficialId===o.id);if(!S.master)return "";if(!u)return h("span",{class:"chip"},"Sem acesso");
         return h("span",{class:"chip"+(u.trocarSenha?" warn":" ok")},u.uid===S.uid?"Você":u.trocarSenha?"Aguardando 1º acesso":"Com acesso")})()),
       canEdit()?h("td",{},acts):null)});
   kids.push(h("div",{class:"panel"},h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{class:"num"},"Ord."),h("th",{},"Posto"),h("th",{class:"num",title:"Número na lista de antiguidade do posto (1 = mais antigo)"},"Antiguidade"),h("th",{},"Quadro"),h("th",{},"Nome de guerra"),h("th",{},"Escala"),h("th",{},"Hoje"),h("th",{},canEdit()?"Acesso":""),canEdit()?h("th",{},""):null)),h("tbody",{},rows)))));
@@ -889,7 +896,7 @@ function vPedidosAfast(kids,byId,hj){const me=meuOf();
         h("td",{},h("div",{class:"row",style:"gap:4px"},h("button",{class:"primary",onclick:()=>W(async()=>{const r=await S.db.collection("afastamentos").add({oficialId:p.oficialId,motivo:p.motivo,inicio:p.inicio,fim:p.fim,obs:(p.obs||"").toUpperCase(),anexoId:p.anexoId||null});
             await S.db.doc("pedidosAfast/"+p.id).update({status:"confirmado",afastamentoId:r.id||null,respostaEm:new Date().toISOString()})},"Afastamento confirmado.")},"Confirmar"),
           h("button",{class:"ghost danger",onclick:()=>W(()=>S.db.doc("pedidosAfast/"+p.id).update({status:"recusado",respostaEm:new Date().toISOString()}),"Pedido recusado.")},"Recusar"))))}))))))}
-  if(!me||S.canEdit)return;
+  if(!me||P("afast"))return;
   const fMot=h("select",{id:"pa-mot"},MOTIVOS.map(([m,s])=>h("option",{value:m},`${m} (${s})`)));
   const fIni=h("input",{id:"pa-ini",type:"date",value:hj}),fFim=h("input",{id:"pa-fim",type:"date",value:hj});
   const fObs=h("input",{id:"pa-obs",placeholder:"Ex.: nº do BG, da dispensa",autocomplete:"off"});
@@ -912,6 +919,35 @@ function vPedidosAfast(kids,byId,hj){const me=meuOf();
   if(meus.length)kids.push(h("div",{class:"panel"},h("h3",{},"Meus envios"),h("div",{class:"tw"},h("table",{},h("tbody",{},meus.map(p=>{const[l,c]=STP[p.status]||[p.status,""];
     return h("tr",{},h("td",{},p.motivo),h("td",{class:"mono small"},`${ddmmyy(p.inicio)} a ${ddmmyy(p.fim)}`),h("td",{},h("span",{class:"chip "+c},l)),
       h("td",{},p.status==="pendente"?h("button",{class:"ghost danger",onclick:()=>W(()=>S.db.doc("pedidosAfast/"+p.id).update({status:"cancelado"}),"Envio cancelado.")},"Cancelar"):null))}))))))}
+function vTemporario(){
+  const comAcesso=ordenar(S.oficiais.filter(o=>S.usuarios.some(u=>u.oficialId===o.id&&u.papel!=="escalante"&&!u.trocarSenha)));
+  const atuais=S.usuarios.filter(u=>u.temp&&u.temp.ateStr);
+  const byId=Object.fromEntries(S.oficiais.map(o=>[o.id,o]));
+  const sel=h("select",{id:"tp-of"},h("option",{value:""},"— oficial —"),comAcesso.map(o=>h("option",{value:o.id},ofLabel(o))));
+  const ate=h("input",{id:"tp-ate",type:"date",min:hoje(),value:addD(hoje(),15)});
+  const cks=AREAS.map(([a,l])=>[a,h("input",{type:"checkbox",value:a,checked:a==="escala"?"":null})]);
+  const ck=Object.fromEntries(cks);
+  ck.trocas.addEventListener("change",()=>{if(ck.trocas.checked)ck.escala.checked=true});
+  ck.escala.addEventListener("change",()=>{if(!ck.escala.checked)ck.trocas.checked=false});
+  const salvar=ev=>{ev.preventDefault();const oid=sel.value,u=S.usuarios.find(x=>x.oficialId===oid);
+    if(!u){toast("Escolha o oficial. Ele precisa já ter acesso ao site.",true);return}
+    if(!ate.value||ate.value<hoje()){toast("Informe até quando vale.",true);return}
+    const t={ateStr:ate.value,ate:new Date(ate.value+"T23:59:59-03:00"),por:S.uid,em:new Date().toISOString()};AREAS.forEach(([a])=>t[a]=ck[a].checked);
+    if(!AREAS.some(([a])=>t[a])){toast("Marque ao menos uma função.",true);return}
+    W(()=>S.db.doc("usuarios/"+u.uid).update({temp:t}),`${ofLabel(byId[oid])} nomeado escalante temporário até ${ddmmyy(ate.value)}.`)};
+  return h("div",{class:"panel"},h("h3",{},"Escalante temporário"),
+    h("p",{class:"small muted",style:"margin:0"},"Para férias ou afastamento da escalante. O oficial escolhido entra com o próprio login e passa a ter só as funções marcadas, até a data limite (o acesso termina sozinho). Ele não cria acessos, não nomeia outros escalantes, não importa dados e não usa a sua assinatura."),
+    atuais.length?h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{},"Oficial"),h("th",{},"Até"),h("th",{},"Funções"),h("th",{},"Situação"),h("th",{},""))),
+      h("tbody",{},atuais.map(u=>h("tr",{},h("td",{class:"name"},ofLabel(byId[u.oficialId])||u.email),h("td",{class:"mono"},ddmmyy(u.temp.ateStr)),
+        h("td",{class:"small"},AREAS.filter(([a])=>u.temp[a]).map(([,l])=>l.split(":")[0]).join(", ")),
+        h("td",{},tempOk(u)?h("span",{class:"chip ok"},"Ativo"):h("span",{class:"chip"},"Vencido")),
+        h("td",{},h("button",{class:"ghost danger",onclick:()=>W(()=>S.db.doc("usuarios/"+u.uid).update({temp:null}),"Escalante temporário removido.")},tempOk(u)?"Revogar":"Remover"))))))):null,
+    h("form",{onsubmit:salvar,style:"display:flex;flex-direction:column;gap:10px"},
+      h("div",{class:"gf"},h("label",{class:"f"},"Oficial (precisa ter acesso ao site)",sel),h("label",{class:"f"},"Vale até (inclusive)",ate)),
+      h("div",{style:"display:flex;flex-direction:column;gap:4px"},cks.map(([a,c])=>h("label",{class:"row small",style:"gap:6px"},c,AREAS.find(x=>x[0]===a)[1]))),
+      h("p",{class:"small muted",style:"margin:0"},"Homologar trocas altera a escala, por isso a função Trocas inclui a Escala."),
+      h("div",{},h("button",{class:"primary",type:"submit"},"Nomear escalante temporário"))));
+}
 function vAssinatura(){
   const ref=S.db.doc("privado/"+S.uid),a=S.assin;
   const inp=h("input",{type:"file",id:"ass-file",accept:"image/png,image/jpeg",style:"width:auto"});
@@ -950,7 +986,7 @@ function bancoJSON(){const limpa=o=>{const y={...o};delete y.id;delete y.uid;del
     escalas:JSON.parse(JSON.stringify(S.escalas)),config:{geral:JSON.parse(JSON.stringify(S.config||{}))},trocas:Object.fromEntries(S.trocas.map(t=>[t.id,limpa(t)]))}}
 async function baixarBackup(){const s=JSON.stringify(bancoJSON(),null,1);
   try{await S.dl.save({filename:`escala-3gbm-backup-${hoje()}.json`,data:new Blob([s],{type:"application/json"})});toast("Backup baixado. Guarde o arquivo no Google Drive ou em outro local seguro.");
-    if(S.canEdit&&S.db)S.db.doc("config/geral").update({ultimoBackupEm:new Date().toISOString()}).catch(()=>{})}catch(e){if(!e||e.code!=="declined")toast("Não foi possível baixar.",true)}}
+    if(S.master&&S.db)S.db.doc("config/geral").update({ultimoBackupEm:new Date().toISOString()}).catch(()=>{})}catch(e){if(!e||e.code!=="declined")toast("Não foi possível baixar.",true)}}
 async function baixarPlanilha(){if(!S.dl){toast("O download não está disponível aqui.",true);return}
   toast("Gerando planilha…");let X;try{X=await loadXLSX()}catch(_){toast("Não foi possível carregar o gerador de planilha. Verifique a conexão.",true);return}
   const C=cfg(),byId=Object.fromEntries(S.oficiais.map(o=>[o.id,o])),lab=id=>byId[id]?ofLabel(byId[id]).toUpperCase():(id||"");
@@ -1041,7 +1077,7 @@ function vRegras(kids){
     h("h3",{},"Documento em PDF"),h("label",{class:"f"},"Cabeçalho (uma linha por linha do documento)",tCab),
     h("div",{class:"gf"},h("label",{class:"f"},"Assinatura: nome e posto",fAn),h("label",{class:"f"},"Assinatura: função",fAc),h("label",{class:"f"},"Cidade na data dos documentos de troca",fCid)),
     E?h("div",{},h("button",{class:"primary",type:"submit"},"Salvar documento")):null));
-  if(S.db&&S.uid&&S.canEdit)kids.push(vAssinatura(),vBanco(),vImportar());
+  if(S.db&&S.uid&&S.master)kids.push(vTemporario(),vAssinatura(),vBanco(),vImportar());
   // corrida
   const cor=[...C.corridas].sort((a,b)=>a.inicio.localeCompare(b.inicio));
   const cI=h("input",{id:"co-ini",type:"date"}),cF=h("input",{id:"co-fim",type:"date"}),cO=h("input",{id:"co-obs",placeholder:"Motivo (opcional)",autocomplete:"off"});
@@ -1126,30 +1162,31 @@ S.dl={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document
   let subs=[];const off=()=>{subs.forEach(f=>{try{f()}catch(_){}});subs=[]};
   const fail=e=>{if(e&&e.code!=="permission-denied")toast("Falha ao ler os dados da escala.",true)};
   const gateOf=()=>{const u=S.meuUser;if(!u)return"semacesso";if(u.trocarSenha)return"senha";if(u.papel!=="escalante"&&u.oficialId&&!u.confirmadoEm)return"dados";return"ok"};
-  firebase.auth().onAuthStateChanged(async user=>{off();Object.assign(S,{uid:null,email:"",meuUser:null,canEdit:false,usuarios:[],oficiais:[],afast:[],escalas:{},config:{},trocas:[],pedAf:[],assin:null,assinPub:null,loaded:{of:0,af:0,es:0,cf:0}});
+  firebase.auth().onAuthStateChanged(async user=>{off();Object.assign(S,{uid:null,email:"",meuUser:null,canEdit:false,master:false,usuarios:[],oficiais:[],afast:[],escalas:{},config:{},trocas:[],pedAf:[],assin:null,assinPub:null,loaded:{of:0,af:0,es:0,cf:0}});
     if(!user){S.gate="login";render();return}
     S.uid=user.uid;S.email=user.email||"";S.gate="carregando";render();
     let ref=db.doc("usuarios/"+user.uid),snap;
     try{snap=await ref.get();
       if(!snap.exists){await ref.set({email:S.email,oficialId:null,papel:"escalante",trocarSenha:false,confirmadoEm:new Date().toISOString(),criadoEm:new Date().toISOString()});snap=await ref.get()}}
     catch(_){S.gate="semacesso";render();return}
-    S.meuUser={uid:user.uid,...snap.data()};S.canEdit=S.meuUser.papel==="escalante";
+    S.meuUser={uid:user.uid,...snap.data()};S.master=S.meuUser.papel==="escalante";S.canEdit=anyP();
     let started=false;
     const start=()=>{if(started)return;started=true;
       const timer=setTimeout(()=>{S.stale=true;render()},10000);
       const done=key=>sn=>{S.loaded[key]=1;if(!sn.metadata.fromCache&&loaded()){clearTimeout(timer);S.stale=false}render()};
       subs.push(db.collection("oficiais").onSnapshot(sn=>{S.oficiais=sn.docs.map(d=>({id:d.id,...d.data()}));done("of")(sn)},fail));
       subs.push(db.collection("afastamentos").onSnapshot(sn=>{S.afast=sn.docs.map(d=>({id:d.id,...d.data()}));done("af")(sn)},fail));
-      const esq=S.canEdit?db.collection("escalas"):db.collection("escalas").where("publicada","==",true);
+      S.startEsc=P("escala");const esq=S.startEsc?db.collection("escalas"):db.collection("escalas").where("publicada","==",true);
       subs.push(esq.onSnapshot(sn=>{S.escalas=Object.fromEntries(sn.docs.map(d=>[d.id,d.data()]));done("es")(sn)},fail));
       subs.push(db.doc("config/geral").onSnapshot(sn=>{S.config=sn.exists?{...sn.data()}:{};done("cf")(sn)},fail));
       subs.push(db.doc("config/assinaturaPub").onSnapshot(sn=>{S.assinPub=sn.exists?sn.data():null;S.ldPub=1;syncAssinPub()},()=>{}));
       subs.push(db.collection("trocas").onSnapshot(sn=>{S.trocas=sn.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{}));
       subs.push(db.collection("pedidosAfast").onSnapshot(sn=>{S.pedAf=sn.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{}));
-      if(S.canEdit){subs.push(db.doc("privado/"+S.uid).onSnapshot(sn=>{S.assin=sn.exists?sn.data():null;S.ldAssin=1;syncAssinPub();render()},()=>{}));
+      if(S.master){subs.push(db.doc("privado/"+S.uid).onSnapshot(sn=>{S.assin=sn.exists?sn.data():null;S.ldAssin=1;syncAssinPub();render()},()=>{}));
         subs.push(db.collection("usuarios").onSnapshot(sn=>{S.usuarios=sn.docs.map(d=>({uid:d.id,...d.data()}));render()},()=>{}))}};
     subs.push(ref.onSnapshot(sn=>{if(!sn.exists){S.meuUser=null;S.gate="semacesso";render();return}
-      S.meuUser={uid:user.uid,...sn.data()};S.canEdit=S.meuUser.papel==="escalante";
+      S.meuUser={uid:user.uid,...sn.data()};S.master=S.meuUser.papel==="escalante";S.canEdit=anyP();
+      if(started&&S.startEsc!==P("escala")){location.reload();return}
       const g=gateOf();if(g!=="senha"&&g!=="semacesso")start();S.gate=g;render()},()=>{S.gate="semacesso";render()}));
   });
 })();

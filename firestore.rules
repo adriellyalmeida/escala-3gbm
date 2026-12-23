@@ -9,6 +9,9 @@ service cloud.firestore {
     function admin() { return hasUser() && me().papel == 'escalante'; }
     function ofc() { return me().get('oficialId', null); }
     function ativo() { return hasUser() && me().get('trocarSenha', false) == false; }
+    // escalante temporário: só as funções marcadas pela escalante em usuarios/{uid}.temp, até temp.ate
+    function tmp(p) { return ativo() && me().get('temp', null) != null
+      && me().temp.get(p, false) == true && request.time < me().temp.ate; }
     function muda() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
     match /usuarios/{uid} {
@@ -21,21 +24,21 @@ service cloud.firestore {
         && request.resource.data.get('trocarSenha', false) == false);
       allow delete: if admin();
     }
-    match /oficiais/{id} { allow read: if ativo(); allow write: if admin(); }
-    match /afastamentos/{id} { allow read: if ativo(); allow write: if admin(); }
-    match /config/{id} { allow read: if ativo(); allow write: if admin(); }
+    match /oficiais/{id} { allow read: if ativo(); allow write: if admin() || tmp('oficiais'); }
+    match /afastamentos/{id} { allow read: if ativo(); allow write: if admin() || tmp('afast'); }
+    match /config/{id} { allow read: if ativo(); allow write: if admin() || (id == 'geral' && tmp('regras')); }
     match /escalas/{id} {
-      allow read: if admin() || (ativo() && resource.data.publicada == true);
-      allow write: if admin();
+      allow read: if admin() || tmp('escala') || (ativo() && resource.data.publicada == true);
+      allow write: if admin() || tmp('escala');
     }
     match /privado/{uid} { allow read, write: if admin() && request.auth.uid == uid; }
 
     match /trocas/{id} {
       allow read: if ativo();
-      allow create: if admin() || (ativo() && ofc() != null
+      allow create: if admin() || tmp('trocas') || (ativo() && ofc() != null
         && (request.resource.data.deId == ofc() || request.resource.data.paraId == ofc())
         && request.resource.data.status == 'colega');
-      allow update: if admin() || (ativo() && ofc() != null
+      allow update: if admin() || tmp('trocas') || (ativo() && ofc() != null
         && (resource.data.deId == ofc() || resource.data.paraId == ofc())
         && resource.data.status == 'colega'
         && muda().hasOnly(['aceiteDe', 'aceitePara', 'status', 'respostaEm', 'recusadaPor'])
@@ -44,21 +47,21 @@ service cloud.firestore {
         && request.resource.data.status in ['colega', 'escalante', 'recusada', 'cancelada']
         && (request.resource.data.status != 'escalante'
             || (request.resource.data.aceiteDe != null && request.resource.data.aceitePara != null)));
-      allow delete: if admin();
+      allow delete: if admin() || tmp('trocas');
     }
     match /pedidosAfast/{id} {
       allow read: if ativo();
       allow create: if ativo() && ofc() != null && request.resource.data.oficialId == ofc()
         && request.resource.data.status == 'pendente';
-      allow update: if admin() || (ativo() && resource.data.oficialId == ofc()
+      allow update: if admin() || tmp('afast') || (ativo() && resource.data.oficialId == ofc()
         && resource.data.status == 'pendente'
         && muda().hasOnly(['status']) && request.resource.data.status == 'cancelado');
-      allow delete: if admin();
+      allow delete: if admin() || tmp('afast');
     }
     match /anexos/{id} {
       allow create: if ativo() && request.resource.data.uid == request.auth.uid;
-      allow read: if admin() || (signed() && resource.data.uid == request.auth.uid);
-      allow delete: if admin();
+      allow read: if admin() || tmp('afast') || (signed() && resource.data.uid == request.auth.uid);
+      allow delete: if admin() || tmp('afast');
     }
 
     // ---------- Alterações do Livro do Oficial (app em /alteracoes, coleções alt_*) ----------

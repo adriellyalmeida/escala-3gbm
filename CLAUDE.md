@@ -19,6 +19,7 @@ Guia para o Claude trabalhar neste repositório. Responda em português.
 ## Perfis (RBAC)
 - `usuarios/{uid}`: `papel` = `escalante` ou `oficial`; `oficialId` liga a conta a um oficial; `trocarSenha` força a troca no 1º acesso.
 - **Escalante**: tudo (gerar/publicar escala, oficiais, afastamentos, regras e datas, homologar trocas, criar acessos, importar/baixar banco).
+- **Escalante temporário**: oficial com `usuarios/{uid}.temp = {ate (timestamp), ateStr, escala, afast, trocas, oficiais, regras}` gravado pela escalante (Regras e datas). Tem só as áreas marcadas até `ate`; não cria acessos, não nomeia outros, não importa dados, não usa a assinatura privada. No app: `P(area)`; nas regras: `tmp(area)`.
 - **Oficial**: vê escalas publicadas, espelho simplificado, afastamentos de todos; pede/aceita trocas; informa afastamento com anexo; baixa PDFs. Não vê contadores.
 
 ## Coleções do Firestore
