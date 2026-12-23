@@ -542,8 +542,9 @@ function vEditorDia(d,c,e,serv){
     return h("option",{value:o.id,selected:o.id===atual},`${ofLabel(o)} · ${ct}d${p.length?" — "+p.join("; "):""}`)});
   const sel=h("select",{id:"sel-dia"},h("option",{value:""},"— sem oficial —"),opts,h("option",{value:"__sub",selected:atual==="__sub"},"Substituto (ST/SGT por determinação do COP)"));
   const subIn=h("input",{id:"sub-nome",placeholder:"Ex.: ST RIVELINO",value:e.subs?.[d]||"",autocomplete:"off"});
-  const subBox=h("label",{class:"f"},"Nome do substituto",subIn);subBox.hidden=atual!=="__sub";
-  sel.addEventListener("change",()=>{subBox.hidden=sel.value!=="__sub"});
+  const subBox=h("label",{class:"f"},"Nome do substituto ST/SGT (ao digitar, o dia passa a ser de substituto)",subIn);
+  subIn.addEventListener("input",()=>{if(subIn.value.trim())sel.value="__sub"});
+  sel.addEventListener("change",()=>{if(sel.value!=="__sub")subIn.value="";else subIn.focus()});
   const prob=e.dias?.[d]?problemas(d,e.dias[d],c,serv):[];
   const salvar=fix=>{const v=sel.value,dias={...(e.dias||{})},man={...(e.manuais||{})},subs={...(e.subs||{})},orig={...(e.orig||{})};
     delete dias[d];delete man[d];delete subs[d];delete orig[d];
