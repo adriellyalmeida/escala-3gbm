@@ -241,6 +241,8 @@ function contador(id,t,d,serv,C){const ini=inicioEf(C,d);let last=null;
   const from=last||addD(ini,-1);
   if(t==="c")return diff(from,d);
   let n=0;for(let x=addD(from,1);x<=d;x=addD(x,1))if(tipo(x,C)===t)n++;return n}
+/* contador ao FIM do dia d (inclui um serviço tirado no próprio dia d) */
+function contFim(id,t,d,serv,C){const n=addD(d,1);return contador(id,t,n,serv,C)-(tipo(n,C)===t?1:0)}
 /* serviços já tirados desde o início da contagem (até 12 meses), usados no desempate */
 function servAno(id,d,serv,C){const ini=inicioEf(C,d),lim=addD(d,-365),de=ini>lim?ini:lim;let n=0;for(const x in serv)if(serv[x]===id&&x>=de&&x<d)n++;return n}
 function folgaOk(id,d,serv,C){for(let i=1;i<=C.folgaMinima;i++){if(serv[addD(d,-i)]===id||serv[addD(d,i)]===id)return false}return true}
@@ -569,7 +571,7 @@ function vResumo(k,c){
     const a=afastamento(o.id,hj,c.afast),conc=concorre(o,C);
     return h("tr",{class:conc?"":"off"},h("td",{},h("span",{class:"muted small"},o.posto+" "),h("span",{class:"name"},o.nome)),
       h("td",{class:"num"},p),h("td",{class:"num v"},v),h("td",{class:"num"},p+v),h("td",{class:"num muted"},`${ap} / ${av}`),
-      h("td",{class:"num"},conc?contador(o.id,"p",ref,serv,C):"—"),h("td",{class:"num v"},conc?contador(o.id,"v",ref,serv,C):"—"),
+      h("td",{class:"num"},conc?contFim(o.id,"p",ref,serv,C):"—"),h("td",{class:"num v"},conc?contFim(o.id,"v",ref,serv,C):"—"),
       h("td",{},!conc?h("span",{class:"chip"},o.ativo===false?"Inativo":o.escala==="nao"?"Fora da escala":"Não concorre"):a?h("span",{class:"chip warn"},`${SIGLA[a.motivo]||"AF"} até ${ddmm(a.fim)}`):h("span",{class:"chip ok"},"Pronto")))});
   return h("div",{class:"panel"},h("div",{class:"row spread"},h("h3",{},"Distribuição e contadores"),h("span",{class:"small muted"},`Ano ${y}: pretas / vermelhas · contadores ao fim do mês (P conta só dias pretos; V só dias vermelhos)`)),
     h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{},"Oficial"),h("th",{class:"num"},"Pretas"),h("th",{class:"num"},"Vermelhas"),h("th",{class:"num"},"Mês"),h("th",{class:"num"},"Ano"),h("th",{class:"num"},"Cont. P"),h("th",{class:"num"},"Cont. V"),h("th",{},"Hoje"))),h("tbody",{},rows))));
