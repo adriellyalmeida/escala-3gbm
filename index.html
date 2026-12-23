@@ -647,10 +647,10 @@ function vEspelho(kids){
 
 function metricas(c,k,ofs,serv){
   const C=cfgOf(c.config),y=k.slice(0,4),ds=diasDoMes(k),ini=inicioEf(C,k+"-01");
-  const anoDias=[];for(let d=y+"-01-01";d<=y+"-12-31"&&d<=ds[ds.length-1];d=addD(d,1))if(d>=ini)anoDias.push(d);
+  const anoDias=[];for(let d=y+"-01-01";d<=y+"-12-31"&&d<=ds[ds.length-1];d=addD(d,1))if(d>=inicioEf(C,d))anoDias.push(d);
   return ofs.map(o=>{const m={o,p:0,v:0,c:0,afM:0,afA:0,ap:0,av:0,ac:0,gaps:[]};let prev=null;
     for(const d of ds){if(afastamento(o.id,d,c.afast))m.afM++;if(serv[d]===o.id){emCorrida(d,C)?m.c++:tipo(d,C)==="v"?m.v++:m.p++}}
-    for(const d of anoDias){if(afastamento(o.id,d,c.afast))m.afA++;if(serv[d]===o.id){emCorrida(d,C)?m.ac++:tipo(d,C)==="v"?m.av++:m.ap++;if(prev)m.gaps.push(diff(prev,d)-1);prev=d}}
+    for(const d of anoDias){if(afastamento(o.id,d,c.afast))m.afA++;if(serv[d]===o.id){tipo(d,C)==="v"?m.av++:m.ap++;if(prev)m.gaps.push(diff(prev,d)-1);prev=d}}
     m.t=m.p+m.v+m.c;m.ta=m.ap+m.av+m.ac;m.disp=ds.length-m.afM;m.dispA=anoDias.length-m.afA;
     m.cp=contFim(o.id,"p",ds[ds.length-1],serv,C);m.cv=contFim(o.id,"v",ds[ds.length-1],serv,C);
     m.minG=m.gaps.length?Math.min(...m.gaps):null;m.medG=m.gaps.length?Math.round(m.gaps.reduce((a,b)=>a+b,0)/m.gaps.length*10)/10:null;return m})}
