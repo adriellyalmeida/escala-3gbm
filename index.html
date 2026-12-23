@@ -228,7 +228,9 @@ const afastamento=(id,d,af)=>af.find(a=>a.oficialId===id&&a.inicio<=d&&d<=a.fim)
 function apresentacao(id,d,c){const n=cfgOf(c.config).diasApresentacao;if(!n)return null;const a=c.afast.find(a=>a.oficialId===id&&a.fim<d&&diff(a.fim,d)<=n);return a?{...a,apr:true}:null}
 const indisp=(id,d,c)=>afastamento(id,d,c.afast)||apresentacao(id,d,c);
 const descAf=a=>a.apr?`Dia de apresentação (retorno de ${a.motivo}${a.obs?" · "+a.obs:""} encerrado em ${ddmm(a.fim)})`:`Afastado: ${a.motivo}${a.obs?" ("+a.obs+")":""}`;
-const concorre=(o,C)=>o.ativo!==false&&C.postosConcorrem.includes(o.posto);
+const concorre=(o,C)=>o.ativo!==false&&(o.escala==="sim"||(o.escala!=="nao"&&C.postosConcorrem.includes(o.posto)));
+/* afastamentos só de quem concorre à escala (os demais não aparecem na escala do mês) */
+const afConc=(c,C)=>c.afast.filter(a=>{const o=c.oficiais.find(x=>x.id===a.oficialId);return o&&concorre(o,C)});
 function servicos(c,excluirMes){const m={};for(const[mk,e]of Object.entries(c.escalas)){if(mk===excluirMes)continue;for(const[d,id]of Object.entries(e.dias||{}))m[d]=e.orig?.[d]||id}return m}
 /* quem efetivamente tira o serviço (depois das trocas homologadas) */
 function executores(c){const m={};for(const e of Object.values(c.escalas))for(const[d,id]of Object.entries(e.dias||{}))m[d]=id;return m}
@@ -279,7 +281,7 @@ function problemas(d,id,c,serv){
   const C=cfgOf(c.config),out=[],o=c.oficiais.find(x=>x.id===id);
   if(!o)return["Oficial não cadastrado"];
   if(o.ativo===false)out.push("Inativo");
-  if(!C.postosConcorrem.includes(o.posto))out.push(`${o.posto} não concorre`);
+  else if(!concorre(o,C))out.push(o.escala==="nao"?"Fora da escala":`${o.posto} não concorre`);
   const a=indisp(id,d,c);if(a)out.push(descAf(a));
   for(let i=1;i<=C.folgaMinima;i++){
     if(serv[addD(d,-i)]===id){out.push(`Folga de ${i-1} dia${i-1===1?"":"s"} desde ${ddmm(addD(d,-i))}`);break}
@@ -400,7 +402,7 @@ async function gerarPDF(k,c,over){
   let y=y1+n*rh+14;doc.setTextColor(0);doc.setFontSize(9);doc.setFont("helvetica","bold");doc.text("OBS:",x0,y);doc.setFont("helvetica","normal");doc.text(obs,x0+24,y);
   y+=15;doc.setFont("helvetica","bold");doc.text("AFASTAMENTOS:",x0,y);
   const g={"FÉRIAS:":[],"DISPENSA MÉDICA:":[],"OUTROS AFASTAMENTOS:":[]};
-  c.afast.filter(a=>a.inicio<=ds[n-1]&&a.fim>=ds[0]).sort((a,b)=>a.inicio.localeCompare(b.inicio)).forEach(a=>{const nm=`TEN ${byId[a.oficialId]?.nome||"?"} - `,per=`${ddmm(a.inicio)} A ${ddmm(a.fim)}`;
+  afConc(c,C).filter(a=>a.inicio<=ds[n-1]&&a.fim>=ds[0]).sort((a,b)=>a.inicio.localeCompare(b.inicio)).forEach(a=>{const nm=`TEN ${byId[a.oficialId]?.nome||"?"} - `,per=`${ddmm(a.inicio)} A ${ddmm(a.fim)}`;
     if(a.motivo==="Férias")g["FÉRIAS:"].push(nm+per);
     else if(a.motivo==="Dispensa médica"||a.motivo==="JIS")g["DISPENSA MÉDICA:"].push(nm+(a.motivo==="JIS"?"JIS ":"")+per);
     else g["OUTROS AFASTAMENTOS:"].push(nm+(a.obs||a.motivo.toUpperCase())+" "+per)});
@@ -468,7 +470,7 @@ async function exportarCSV(nome,linhas){
 function exportarMes(k,c){const e=c.escalas[k]||{},C=cfgOf(c.config),byId=Object.fromEntries(c.oficiais.map(o=>[o.id,o]));
   const L=[["Data","Dia da semana","Escala","Comandante de socorro","Observação"]];
   for(const d of diasDoMes(k)){const o=byId[e.dias?.[d]];L.push([ddmmyy(d),WD[wd(d)],emCorrida(d,C)?"Corrida":tipo(d,C)==="v"?"Vermelha":"Preta",o?ofLabel(o).toUpperCase():e.subs?.[d]?e.subs[d]+" (substituto)":"",feriado(d,C)||""])}
-  L.push([]);L.push(["Afastamentos"]);c.afast.filter(a=>a.inicio<=k+"-31"&&a.fim>=k+"-01").forEach(a=>L.push([ddmmyy(a.inicio)+" a "+ddmmyy(a.fim),"",a.motivo,ofLabel(byId[a.oficialId]).toUpperCase(),a.obs||""]));
+  L.push([]);L.push(["Afastamentos"]);afConc(c,C).filter(a=>a.inicio<=k+"-31"&&a.fim>=k+"-01").forEach(a=>L.push([ddmmyy(a.inicio)+" a "+ddmmyy(a.fim),"",a.motivo,ofLabel(byId[a.oficialId]).toUpperCase(),a.obs||""]));
   exportarCSV(`escala-cmt-sos-${k}.csv`,L)}
 
 function monthBar(extra){
@@ -567,7 +569,7 @@ function vResumo(k,c){
     return h("tr",{class:conc?"":"off"},h("td",{},h("span",{class:"muted small"},o.posto+" "),h("span",{class:"name"},o.nome)),
       h("td",{class:"num"},p),h("td",{class:"num v"},v),h("td",{class:"num"},p+v),h("td",{class:"num muted"},`${ap} / ${av}`),
       h("td",{class:"num"},conc?contador(o.id,"p",ref,serv,C):"—"),h("td",{class:"num v"},conc?contador(o.id,"v",ref,serv,C):"—"),
-      h("td",{},!conc?h("span",{class:"chip"},o.ativo===false?"Inativo":"Não concorre"):a?h("span",{class:"chip warn"},`${SIGLA[a.motivo]||"AF"} até ${ddmm(a.fim)}`):h("span",{class:"chip ok"},"Pronto")))});
+      h("td",{},!conc?h("span",{class:"chip"},o.ativo===false?"Inativo":o.escala==="nao"?"Fora da escala":"Não concorre"):a?h("span",{class:"chip warn"},`${SIGLA[a.motivo]||"AF"} até ${ddmm(a.fim)}`):h("span",{class:"chip ok"},"Pronto")))});
   return h("div",{class:"panel"},h("div",{class:"row spread"},h("h3",{},"Distribuição e contadores"),h("span",{class:"small muted"},`Ano ${y}: pretas / vermelhas · contadores ao fim do mês (P conta só dias pretos; V só dias vermelhos)`)),
     h("div",{class:"tw"},h("table",{},h("thead",{},h("tr",{},h("th",{},"Oficial"),h("th",{class:"num"},"Pretas"),h("th",{class:"num"},"Vermelhas"),h("th",{class:"num"},"Mês"),h("th",{class:"num"},"Ano"),h("th",{class:"num"},"Cont. P"),h("th",{class:"num"},"Cont. V"),h("th",{},"Hoje"))),h("tbody",{},rows))));
 }
@@ -767,7 +769,7 @@ function vOficiais(kids){
     const fMf=h("input",{id:"of-mf",placeholder:"Matrícula funcional",value:eo?.mf||"",autocomplete:"off",inputmode:"numeric"});
     kids.push(h("form",{class:"panel",onsubmit:ev=>{ev.preventDefault();const nome=fNome.value.trim().toUpperCase();
       if(!nome){toast("Informe o nome de guerra.",true);fNome.focus();return}
-      const data={posto:fPosto.value,nome,antiguidade:+fAnt.value||null,quadro:fQd.value,nomeCompleto:fNc.value.trim().toUpperCase(),mf:fMf.value.trim(),ativo:eo?eo.ativo!==false:true};
+      const data={posto:fPosto.value,nome,antiguidade:+fAnt.value||null,quadro:fQd.value,nomeCompleto:fNc.value.trim().toUpperCase(),mf:fMf.value.trim(),ativo:eo?eo.ativo!==false:true,escala:eo?.escala??null};
       if(eo)W(()=>S.db.doc("oficiais/"+eo.id).set(data),"Oficial atualizado.");else W(()=>S.db.collection("oficiais").add(data),`${data.posto} ${nome} cadastrado.`);
       S.editOf=null;fNome.value="";fAnt.value="";if(eo)render()}},
       h("h3",{},eo?`Editar ${ofLabel(eo)}`:"Cadastrar oficial"),
@@ -780,12 +782,14 @@ function vOficiais(kids){
   const rows=lista.map((o,i)=>{const a=afastamento(o.id,hj,S.afast),conc=concorre(o,C);
     const acts=canEdit()?(confirmar("del:"+o.id,null,"Excluir",()=>W(()=>S.db.doc("oficiais/"+o.id).delete(),"Oficial excluído."))
       ||h("div",{class:"row",style:"gap:2px"},h("button",{class:"ghost",onclick:()=>{S.editOf=o.id;render();window.scrollTo({top:0})}},"Editar"),
-        h("button",{class:"ghost",onclick:()=>W(()=>S.db.doc("oficiais/"+o.id).update({ativo:o.ativo===false}),o.ativo===false?"Oficial reativado.":"Oficial desativado.")},o.ativo===false?"Ativar":"Desativar"),
+        conc?h("button",{class:"ghost",title:"Deixa de concorrer à escala (continua cadastrado)",onclick:()=>W(()=>S.db.doc("oficiais/"+o.id).update({escala:C.postosConcorrem.includes(o.posto)?"nao":null}),`${o.nome} fora da escala.`)},"Tirar da escala")
+          :h("button",{class:"ghost",title:"Volta a concorrer à escala a partir da próxima geração",onclick:()=>W(()=>S.db.doc("oficiais/"+o.id).update({ativo:true,escala:C.postosConcorrem.includes(o.posto)?null:"sim"}),`${o.nome} reativado na escala.`)},"Reativar na escala"),
+        o.ativo!==false?h("button",{class:"ghost",title:"Desativa o oficial (saiu da unidade)",onclick:()=>W(()=>S.db.doc("oficiais/"+o.id).update({ativo:false}),"Oficial desativado.")},"Desativar"):null,
         h("button",{class:"ghost danger",onclick:()=>{S.confirm="del:"+o.id;render()}},"Excluir"))):null;
     const ant=canEdit()?h("input",{type:"number",min:"1",value:o.antiguidade??"",placeholder:"—","aria-label":`Antiguidade de ${o.nome}`,style:"width:72px;padding:4px 6px;text-align:right",
         onchange:ev=>{const v=+ev.target.value||null;if(v!==(o.antiguidade??null))W(()=>S.db.doc("oficiais/"+o.id).update({antiguidade:v}),`Antiguidade de ${o.nome} salva.`)}}):(o.antiguidade??"—");
     return h("tr",{class:o.ativo===false?"off":""},h("td",{class:"num"},i+1),h("td",{},o.posto),h("td",{class:"num"},ant),h("td",{class:"small muted"},o.quadro||""),h("td",{class:"name"},o.nome),
-      h("td",{},conc?h("span",{class:"chip ok"},"Concorre"):h("span",{class:"chip"},o.ativo===false?"Inativo":"Não concorre")),
+      h("td",{},conc?h("span",{class:"chip ok"},"Concorre"):h("span",{class:"chip"},o.ativo===false?"Inativo":o.escala==="nao"?"Fora da escala":"Não concorre")),
       h("td",{},a?h("span",{class:"chip warn"},`${SIGLA[a.motivo]||"AF"} até ${ddmm(a.fim)}`):"—"),
       h("td",{},(()=>{const u=S.usuarios.find(x=>x.oficialId===o.id);if(!canEdit())return "";if(!u)return h("span",{class:"chip"},"Sem acesso");
         return h("span",{class:"chip"+(u.trocarSenha?" warn":" ok")},u.uid===S.uid?"Você":u.trocarSenha?"Aguardando 1º acesso":"Com acesso")})()),
@@ -1067,7 +1071,7 @@ function vRegras(kids){
 function vGerador(k,c,e){
   const C=cfgOf(c.config),ds=diasDoMes(k),ini=ds[0],fim=ds[ds.length-1],byId=Object.fromEntries(c.oficiais.map(o=>[o.id,o]));
   const conc=c.oficiais.filter(o=>concorre(o,C));
-  const af=c.afast.filter(a=>a.inicio<=fim&&addD(a.fim,C.diasApresentacao||0)>=ini).sort((a,b)=>a.inicio.localeCompare(b.inicio));
+  const af=afConc(c,C).filter(a=>a.inicio<=fim&&addD(a.fim,C.diasApresentacao||0)>=ini).sort((a,b)=>a.inicio.localeCompare(b.inicio));
   const nV=ds.filter(d=>tipo(d,C)==="v").length,pf=ds.filter(d=>(C.datasVermelhas||[]).some(v=>v.data===d)||feriadosFixos(+d.slice(0,4))[d]);
   const cor=(C.corridas||[]).filter(r=>r.inicio<=fim&&r.fim>=ini);
   const ant=c.escalas[mesMais(k,-1)];
@@ -1104,7 +1108,7 @@ function copiar(k,c){const e=c.escalas[k],C=cfgOf(c.config),byId=Object.fromEntr
   const L=[`ESCALA DE SERVIÇO — COMANDANTE DE SOCORRO${C.unidade?" — "+C.unidade.toUpperCase():""}`,`${MESES[+k.slice(5,7)-1].toUpperCase()} DE ${k.slice(0,4)}`,""];
   for(const d of diasDoMes(k)){const o=byId[e.dias?.[d]],f=feriado(d,C);L.push(`${ddmm(d)} ${WD[wd(d)].toUpperCase()}${tipo(d,C)==="v"?"*":" "} — ${o?ofLabel(o).toUpperCase():e.subs?.[d]||"—"}${f?` (${f})`:""}`)}
   L.push("","* escala vermelha");
-  const af=c.afast.filter(a=>a.inicio<=k+"-31"&&a.fim>=k+"-01").sort((a,b)=>a.inicio.localeCompare(b.inicio));
+  const af=afConc(c,C).filter(a=>a.inicio<=k+"-31"&&a.fim>=k+"-01").sort((a,b)=>a.inicio.localeCompare(b.inicio));
   if(af.length){L.push("","AFASTAMENTOS:");af.forEach(a=>L.push(`TEN ${byId[a.oficialId]?.nome||"?"} — ${a.motivo.toUpperCase()}${a.obs?" "+a.obs:""} ${ddmm(a.inicio)} A ${ddmm(a.fim)}`))}
   if(!e.publicada)L.push("","RASCUNHO — SUJEITO A ALTERAÇÃO");
   const txt=L.join("\n");

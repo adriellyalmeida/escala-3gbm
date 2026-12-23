@@ -27,6 +27,7 @@ Guia para o Claude trabalhar neste repositório. Responda em português.
 ## Regras de negócio (não mudar sem a escalante pedir)
 - Escala **preta** (dias úteis) e **vermelha** (sáb, dom, feriados nacionais, 15/08 e pontos facultativos cadastrados). Ponto facultativo só até 12h conta como **preta**.
 - Escolha do dia: maior contador de dias sem servir naquela escala (contadores P e V independentes); a distribuição começa pela vermelha. Desempate: menos serviços no ano, depois o mais moderno.
+- Quem concorre: oficial ativo cujo posto está em `postosConcorrem`, ou com `oficiais.escala = "sim"` (reativado na escala); `escala = "nao"` tira da escala. Afastamentos de quem não concorre não aparecem na escala do mês (PDF, texto, planilha, gerador).
 - Folga mínima de 3 dias. 1 dia de apresentação após afastamento.
 - **Escala corrida**: ligada por período pelo escalante; entra quem folga mais.
 - Contagem começa em `config.inicioContagem` (01/12/2026); meses anteriores são histórico.
