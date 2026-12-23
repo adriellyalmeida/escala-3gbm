@@ -652,7 +652,7 @@ function metricas(c,k,ofs,serv){
     for(const d of ds){if(afastamento(o.id,d,c.afast))m.afM++;if(serv[d]===o.id){emCorrida(d,C)?m.c++:tipo(d,C)==="v"?m.v++:m.p++}}
     for(const d of anoDias){if(afastamento(o.id,d,c.afast))m.afA++;if(serv[d]===o.id){emCorrida(d,C)?m.ac++:tipo(d,C)==="v"?m.av++:m.ap++;if(prev)m.gaps.push(diff(prev,d)-1);prev=d}}
     m.t=m.p+m.v+m.c;m.ta=m.ap+m.av+m.ac;m.disp=ds.length-m.afM;m.dispA=anoDias.length-m.afA;
-    m.cp=contador(o.id,"p",addD(ds[ds.length-1],1),serv,C);m.cv=contador(o.id,"v",addD(ds[ds.length-1],1),serv,C);
+    m.cp=contFim(o.id,"p",ds[ds.length-1],serv,C);m.cv=contFim(o.id,"v",ds[ds.length-1],serv,C);
     m.minG=m.gaps.length?Math.min(...m.gaps):null;m.medG=m.gaps.length?Math.round(m.gaps.reduce((a,b)=>a+b,0)/m.gaps.length*10)/10:null;return m})}
 function vMetricas(kids,c,k,ofs,serv){
   const C=cfgOf(c.config),e=c.escalas[k]||{},ds=diasDoMes(k),M=metricas(c,k,ofs,serv),y=k.slice(0,4);
@@ -698,7 +698,7 @@ function vPerfil(kids){
     h("div",{class:"card now"},h("span",{class:"k"},"Oficial"),h("span",{class:"v"},ofLabel(me)),h("span",{class:"s"},concorre(me,C)?"Concorre à escala":"Não concorre")),
     h("div",{class:"card"},h("span",{class:"k"},"Próximo serviço"),h("span",{class:"v"},prox[0]?`${WD[wd(prox[0])]} ${ddmm(prox[0])}`:"—"),h("span",{class:"s"},prox[0]?(tipo(prox[0],C)==="v"?"Escala vermelha":"Escala preta"):"Nenhum escalado")),
     h("div",{class:"card"},h("span",{class:"k"},`Serviços em ${y}`),h("span",{class:"v"},ano.length),h("span",{class:"s"},`${ano.filter(d=>tipo(d,C)==="p").length} pretas · ${ano.filter(d=>tipo(d,C)==="v").length} vermelhas`)),
-    h("div",{class:"card"},h("span",{class:"k"},"Contadores hoje"),h("span",{class:"v"},`P ${contador(me.id,"p",hj,serv,C)} · V ${contador(me.id,"v",hj,serv,C)}`),h("span",{class:"s"},"Dias sem servir em cada escala"))));
+    h("div",{class:"card"},h("span",{class:"k"},"Contadores hoje"),h("span",{class:"v"},`P ${contFim(me.id,"p",hj,serv,C)} · V ${contFim(me.id,"v",hj,serv,C)}`),h("span",{class:"s"},"Dias sem servir em cada escala"))));
   if(pend.length)kids.push(h("div",{class:"note warn row spread"},h("span",{},`${pend.length} pedido(s) de troca esperando sua resposta.`),h("button",{onclick:()=>{S.tab="trocas";render()}},"Responder")));
   kids.push(h("div",{class:"panel"},h("h3",{},"Próximos serviços"),prox.length?h("div",{class:"tw"},h("table",{},h("tbody",{},prox.map(d=>h("tr",{},h("td",{class:"mono"},ddmmyy(d)),h("td",{},WD[wd(d)]),h("td",{},tipo(d,C)==="v"?h("span",{class:"chip red"},"Vermelha"):h("span",{class:"chip"},"Preta")),h("td",{},feriado(d,C)||""),
     h("td",{},h("button",{class:"ghost",onclick:()=>{S.tf={de:me.id,diaDe:d};S.tab="trocas";render()}},"Pedir troca"))))))):h("p",{class:"muted",style:"margin:0"},"Nenhum serviço escalado a partir de hoje.")));
