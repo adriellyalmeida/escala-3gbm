@@ -248,7 +248,7 @@ function gerar(k,c){
   const rank=Object.fromEntries(elig.map((o,i)=>[o.id,i]));
   const serv=servicos(c,k);
   const atual=c.escalas[k]||{},man={...(atual.manuais||{})},subs={...(atual.subs||{})},prev=atual.dias||{},dias={};
-  for(const d of Object.keys(man)){if(prev[d]){dias[d]=prev[d];serv[d]=atual.orig?.[d]||prev[d]}else delete man[d]}
+  for(const d of Object.keys(man)){if(prev[d]&&!subs[d]){dias[d]=prev[d];serv[d]=atual.orig?.[d]||prev[d]}else delete man[d]}
   const livres=diasDoMes(k).filter(d=>!dias[d]&&!subs[d]);
   const A=livres.filter(d=>!emCorrida(d,C)&&tipo(d,C)==="v"),B=livres.filter(d=>!A.includes(d));
   for(const d of[...A,...B]){const id=escolher(d,c,serv,C,elig,rank);if(id){dias[d]=id;serv[d]=id}}
@@ -272,7 +272,7 @@ function redistribuir(lista){
   const c=ctx(),C=cfgOf(c.config),elig=ordenar(c.oficiais.filter(o=>concorre(o,C))),rank=Object.fromEntries(elig.map((o,i)=>[o.id,i]));
   const serv=servicos(c),ops={};
   for(const d of lista){delete serv[d];const id=escolher(d,c,serv,C,elig,rank);const k=d.slice(0,7),e=S.escalas[k];
-    const x=ops[k]||(ops[k]={...e,dias:{...(e.dias||{})},manuais:{...(e.manuais||{})},orig:{...(e.orig||{})}});delete x.orig[d];
+    const x=ops[k]||(ops[k]={...e,dias:{...(e.dias||{})},manuais:{...(e.manuais||{})},orig:{...(e.orig||{})},subs:{...(e.subs||{})}});delete x.orig[d];delete x.subs[d];
     if(id){serv[d]=id;x.dias[d]=id;x.manuais[d]=true}else{delete x.dias[d];delete x.manuais[d]}}
   W(async()=>{for(const[k,e]of Object.entries(ops))await S.db.doc("escalas/"+k).set({...e,alteradaEm:new Date().toISOString()})},`${lista.length} dia(s) redistribuído(s) e fixado(s).`)}
 function problemas(d,id,c,serv){
@@ -516,7 +516,7 @@ function vEscala(kids){
   const ds=diasDoMes(k);for(let i=0;i<wd(ds[0]);i++)cal.append(h("div",{class:"blank"}));
   const hj=hoje();
   for(const d of ds){const id=e.dias?.[d],sub=e.subs?.[d],o=byId[id],t=tipo(d,C),fer=feriado(d,C),cor=emCorrida(d,C);
-    const prob=!canEdit()?[]:id?problemas(d,id,c,serv):sub?[]:["Sem oficial"],ori=e.orig?.[d]&&e.orig[d]!==id?byId[e.orig[d]]:null;
+    const prob=!canEdit()?[]:id&&sub?[`Dia com oficial (${o?o.nome:id}) e substituto (${sub}) ao mesmo tempo: abra o dia e salve de novo`]:id?problemas(d,id,c,serv):sub?[]:["Sem oficial"],ori=e.orig?.[d]&&e.orig[d]!==id?byId[e.orig[d]]:null;
     cal.append(h("button",{class:`day ${t}${S.sel===d?" sel":""}${d===hj?" today":""}`,disabled:!canEdit(),title:prob.join(" · ")||null,
       "aria-label":`${ddmm(d)} ${WD[wd(d)]}: ${o?ofLabel(o):sub||"sem oficial"}${prob.length?". "+prob.join(". "):""}`,
       onclick:()=>{S.sel=S.sel===d?null:d;render()}},
