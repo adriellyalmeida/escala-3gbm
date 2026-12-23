@@ -563,7 +563,8 @@ function vEditorDia(d,c,e,serv){
 
 function vResumo(k,c){
   const C=cfgOf(c.config),serv=servicos(c),hj=hoje(),fim=diasDoMes(k).slice(-1)[0],ref=fim,y=k.slice(0,4);
-  const rows=ordenar(c.oficiais).map(o=>{let p=0,v=0,ap=0,av=0,last=null;
+  const naEscala=o=>concorre(o,C)||Object.entries(serv).some(([d,id])=>id===o.id&&d.slice(0,7)===k);
+  const rows=ordenar(c.oficiais).filter(naEscala).map(o=>{let p=0,v=0,ap=0,av=0,last=null;
     for(const d in serv){if(serv[d]!==o.id)continue;const t=tipo(d,C);if(d.slice(0,7)===k)t==="v"?v++:p++;if(d.slice(0,4)===y&&d>=inicioEf(C,d)&&d<=fim)t==="v"?av++:ap++;if(d<=fim&&(!last||d>last))last=d}
     const a=afastamento(o.id,hj,c.afast),conc=concorre(o,C);
     return h("tr",{class:conc?"":"off"},h("td",{},h("span",{class:"muted small"},o.posto+" "),h("span",{class:"name"},o.nome)),
